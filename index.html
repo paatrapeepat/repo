@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฮับหลักสูตรภาษาศาสตร์ 4 ปี | Linguistics Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Sarabun', 'sans-serif'] }, colors: { brand: { 50:'#eef2ff',600:'#4f46e5',700:'#4338ca',900:'#1e1b4b' } } } }
+        }
+    </script>
+    <style>body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; color: #1e293b; }</style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-600 p-2.5 rounded-xl"><i class="fa-solid fa-language text-xl text-white"></i></div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold leading-tight">ฮับหลักสูตรภาษาศาสตร์ 4 ปี</h1>
+                    <p class="text-xs text-slate-300">เปิดได้ทั้งจากไฟล์ในเครื่อง (file://) และโฮสติ้ง (https://)</p>
+                </div>
+            </div>
+            <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">หน้าหลัก</a>
+                <a href="./grades.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">บันทึกคะแนน</a>
+                <a href="./schedule.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">ตารางเรียน</a>
+                <a href="./curriculum.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">หลักสูตร</a>
+                <a href="./study/index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">หน้าเรียน</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <section class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+            <h2 class="text-2xl sm:text-3xl font-bold">พื้นที่เรียนรู้และติดตามผลภาษาศาสตร์ครบในที่เดียว</h2>
+            <p class="text-sm text-slate-200 mt-2">รวมทุกหน้าในชุดเดียว พร้อมข้อมูลสำรองในตัวเมื่อเปิดผ่าน <code class="bg-white/10 px-1.5 py-0.5 rounded">file://</code> โดยไม่กระทบ Firebase Auth และ Firestore ของ <code class="bg-white/10 px-1.5 py-0.5 rounded">grades.html</code></p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6">
+                <div class="bg-white/10 rounded-2xl p-4"><p class="text-xs text-indigo-100/80">รายวิชาทั้งหมด</p><p id="sumTotalCourses" class="text-2xl sm:text-3xl font-bold mt-1">33</p></div>
+                <div class="bg-white/10 rounded-2xl p-4"><p class="text-xs text-indigo-100/80">หน่วยกิตรวม</p><p id="sumTotalCredits" class="text-2xl sm:text-3xl font-bold mt-1">99</p></div>
+                <div class="bg-white/10 rounded-2xl p-4"><p class="text-xs text-indigo-100/80">วิชาแกน / ต่อยอด</p><p id="sumCoreExt" class="text-2xl sm:text-3xl font-bold mt-1">10 / 10</p></div>
+                <div class="bg-white/10 rounded-2xl p-4"><p class="text-xs text-indigo-100/80">วิชาเลือกเฉพาะทาง</p><p id="sumElec" class="text-2xl sm:text-3xl font-bold mt-1">13</p></div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <a href="./grades.html" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-brand-600 transition flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-brand-50 text-brand-700 p-3 rounded-xl"><i class="fa-solid fa-square-poll-vertical text-xl"></i></span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">พร้อมใช้งาน</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">แบบบันทึกผลการเรียน (Grades)</h3>
+                    <p class="text-sm text-slate-600 mt-1">ระบบล็อกอินชื่อผู้ใช้/รหัสผ่าน คะแนนย่อย รูบริก GPA/GPAX และซิงก์ Firestore คงไว้ตามเดิม</p>
+                </div>
+                <div class="text-sm font-semibold text-brand-700">เปิดหน้าบันทึกคะแนน →</div>
+            </a>
+            <a href="./schedule.html" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-brand-600 transition flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-blue-50 text-blue-700 p-3 rounded-xl"><i class="fa-solid fa-calendar-days text-xl"></i></span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">พร้อมใช้งาน</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">ตารางเรียน 4 ปี (Schedule)</h3>
+                    <p class="text-sm text-slate-600 mt-1">8 ภาคเรียน คั่นวิชาแกน/ต่อยอดกับวิชาเลือกเฉพาะทาง กรองชั้นปีและพิมพ์ได้</p>
+                </div>
+                <div class="text-sm font-semibold text-brand-700">เปิดตารางเรียน →</div>
+            </a>
+            <a href="./curriculum.html" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-brand-600 transition flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-teal-50 text-teal-700 p-3 rounded-xl"><i class="fa-solid fa-sitemap text-xl"></i></span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">พร้อมใช้งาน</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">โครงสร้างหลักสูตร (Curriculum)</h3>
+                    <p class="text-sm text-slate-600 mt-1">สำรวจรายวิชาตามหมวด [แกน] [ต่อยอด] [เลือก] และค้นหาชื่อวิชาไทย/อังกฤษ</p>
+                </div>
+                <div class="text-sm font-semibold text-brand-700">เปิดโครงสร้างหลักสูตร →</div>
+            </a>
+            <a href="./study/index.html" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-brand-600 transition flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-purple-50 text-purple-700 p-3 rounded-xl"><i class="fa-solid fa-book-open-reader text-xl"></i></span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">พร้อมใช้งาน</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">หน้าเรียนและคลัง PDF (Study)</h3>
+                    <p class="text-sm text-slate-600 mt-1">จุดรวมโครงร่างหัวข้อ อภิธานศัพท์ และโฟลเดอร์เก็บไฟล์ PDF (assets/pdf/)</p>
+                </div>
+                <div class="text-sm font-semibold text-brand-700">เปิดหน้าเรียน →</div>
+            </a>
+        </section>
+    </main>
+
+    <script type="module">
+        const fallback = { totalCourses: 33, totalCredits: 99, byType: { core: 10, ext: 10, elec: 13 } };
+        let summary = fallback;
+        try {
+            const mod = await import('./js/courses.js');
+            if (mod.LING_COURSES && mod.getCourseSummary) summary = mod.getCourseSummary(mod.LING_COURSES);
+        } catch (_) {}
+        document.getElementById('sumTotalCourses').textContent = summary.totalCourses;
+        document.getElementById('sumTotalCredits').textContent = summary.totalCredits;
+        document.getElementById('sumCoreExt').textContent = `${summary.byType.core} / ${summary.byType.ext}`;
+        document.getElementById('sumElec').textContent = summary.byType.elec;
+    </script>
+</body>
+</html>

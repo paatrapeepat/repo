@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โครงสร้างหลักสูตร | ฮับหลักสูตรภาษาศาสตร์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Sarabun','sans-serif'] }, colors: { brand: { 50:'#eef2ff',600:'#4f46e5',700:'#4338ca' } } } } }
+    </script>
+    <style>body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; color: #1e293b; }</style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-600 p-2.5 rounded-xl"><i class="fa-solid fa-sitemap text-xl text-white"></i></div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold leading-tight">โครงสร้างหลักสูตรภาษาศาสตร์</h1>
+                    <p class="text-xs text-slate-300">กรองตามหมวด [แกน] [ต่อยอด] [เลือก] และค้นหารายวิชา</p>
+                </div>
+            </div>
+            <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">หน้าหลัก</a>
+                <a href="./grades.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">บันทึกคะแนน</a>
+                <a href="./schedule.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">ตารางเรียน</a>
+                <a href="./curriculum.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">หลักสูตร</a>
+                <a href="./study/index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">หน้าเรียน</a>
+            </nav>
+        </div>
+    </header>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap gap-3 items-center justify-between">
+            <div class="flex flex-wrap gap-2">
+                <button onclick="setCat('all')" class="c-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white" data-c="all">ทั้งหมด (33)</button>
+                <button onclick="setCat('core')" class="c-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100" data-c="core">[แกน] (10)</button>
+                <button onclick="setCat('ext')" class="c-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100" data-c="ext">[ต่อยอด] (10)</button>
+                <button onclick="setCat('elec')" class="c-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100" data-c="elec">[เลือก] (13)</button>
+            </div>
+            <input id="searchBox" oninput="render()" placeholder="ค้นหาชื่อวิชาไทย / อังกฤษ..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-72">
+        </div>
+        <div id="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </main>
+    <script type="module">
+        const FALLBACK_COURSES = [
+            { id:'c01', year:1, sem:1, type:'ext',  th:'ภาษาศาสตร์เบื้องต้น', en:'Introduction to Linguistics', credits:3 },
+            { id:'c02', year:1, sem:1, type:'core', th:'สัทศาสตร์', en:'Phonetics', credits:3 },
+            { id:'c03', year:1, sem:1, type:'ext',  th:'ตรรกศาสตร์รูปนัยและคณิตศาสตร์เต็มหน่วยสำหรับภาษาศาสตร์', en:'Formal Logic & Discrete Mathematics', credits:3 },
+            { id:'c04', year:1, sem:2, type:'core', th:'สัทวิทยา', en:'Phonology', credits:3 },
+            { id:'c05', year:1, sem:2, type:'ext',  th:'สถิติศาสตร์และการวิเคราะห์ข้อมูลสำหรับภาษาศาสตร์', en:'Statistics & Quantitative Methods', credits:3 },
+            { id:'c06', year:1, sem:2, type:'ext',  th:'การเขียนโปรแกรมและทักษะเชิงคำนวณสำหรับนักภาษาศาสตร์', en:'Programming & Computational Skills', credits:3 },
+            { id:'c07', year:2, sem:1, type:'core', th:'วิทยาหน่วยคำ', en:'Morphology', credits:3 },
+            { id:'c08', year:2, sem:1, type:'core', th:'วากยสัมพันธ์', en:'Syntax', credits:3 },
+            { id:'c09', year:2, sem:1, type:'ext',  th:'ภาษาต่างประเทศต่างโครงสร้างและภาษาโบราณสำหรับนักภาษาศาสตร์', en:'Typologically Diverse & Classical Languages', credits:3 },
+            { id:'c10', year:2, sem:1, type:'elec', th:'ภาษาศาสตร์คลังข้อมูล', en:'Corpus Linguistics', credits:3 },
+            { id:'c11', year:2, sem:2, type:'core', th:'อรรถศาสตร์', en:'Semantics', credits:3 },
+            { id:'c12', year:2, sem:2, type:'core', th:'ภาษาศาสตร์สังคม', en:'Sociolinguistics', credits:3 },
+            { id:'c13', year:2, sem:2, type:'ext',  th:'ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา', en:'Linguistic Typology & Language Universals', credits:3 },
+            { id:'c14', year:2, sem:2, type:'elec', th:'ภาษาศาสตร์ภาษามือ', en:'Sign Language Linguistics', credits:3 },
+            { id:'c15', year:2, sem:2, type:'elec', th:'พจนานุกรมวิทยาและศัพท์วิทยา', en:'Lexicography & Lexicology', credits:3 },
+            { id:'c16', year:3, sem:1, type:'core', th:'วัจนปฏิบัติศาสตร์', en:'Pragmatics', credits:3 },
+            { id:'c17', year:3, sem:1, type:'core', th:'จิตภาษาศาสตร์', en:'Psycholinguistics', credits:3 },
+            { id:'c18', year:3, sem:1, type:'ext',  th:'ระเบียบวิธีวิจัยและสถิติทางภาษาศาสตร์', en:'Research Methods & Quantitative Linguistics', credits:3 },
+            { id:'c19', year:3, sem:1, type:'elec', th:'ภาษาศาสตร์ปริชาน', en:'Cognitive Linguistics', credits:3 },
+            { id:'c20', year:3, sem:1, type:'elec', th:'ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์', en:'Anthropological Linguistics & Ethnolinguistics', credits:3 },
+            { id:'c21', year:3, sem:1, type:'elec', th:'การรับภาษาแรกและพัฒนาการทางภาษา', en:'First Language Acquisition', credits:3 },
+            { id:'c22', year:3, sem:2, type:'core', th:'ภาษาศาสตร์เชิงประวัติ', en:'Historical Linguistics', credits:3 },
+            { id:'c23', year:3, sem:2, type:'core', th:'ภาษาศาสตร์คอมพิวเตอร์', en:'Computational Linguistics', credits:3 },
+            { id:'c24', year:3, sem:2, type:'elec', th:'การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท', en:'Discourse Analysis & Text Linguistics', credits:3 },
+            { id:'c25', year:3, sem:2, type:'elec', th:'ประสาทภาษาศาสตร์', en:'Neurolinguistics', credits:3 },
+            { id:'c26', year:3, sem:2, type:'elec', th:'ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง', en:'Applied Linguistics & Second Language Acquisition', credits:3 },
+            { id:'c27', year:4, sem:1, type:'ext',  th:'ภาษาศาสตร์ภาคสนามและการจัดทำเอกสารภาษา', en:'Field Linguistics & Language Documentation', credits:3 },
+            { id:'c28', year:4, sem:1, type:'ext',  th:'ภาษาศาสตร์เฉพาะภาษาและเฉพาะภูมิภาค', en:'Language & Area-Specific Linguistics', credits:3 },
+            { id:'c29', year:4, sem:1, type:'elec', th:'วัจนลีลาศาสตร์และการแปลศึกษา', en:'Stylistics & Translation Studies', credits:3 },
+            { id:'c30', year:4, sem:1, type:'elec', th:'ภาษาศาสตร์เชิงคลินิก', en:'Clinical Linguistics', credits:3 },
+            { id:'c31', year:4, sem:2, type:'ext',  th:'ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา', en:'History of Linguistics & Philosophy of Language', credits:3 },
+            { id:'c32', year:4, sem:2, type:'elec', th:'ภาษาศาสตร์เชิงวิวัฒนาการและชีวภาษาศาสตร์', en:'Evolutionary Linguistics & Biolinguistics', credits:3 },
+            { id:'c33', year:4, sem:2, type:'elec', th:'นิติภาษาศาสตร์', en:'Forensic Linguistics', credits:3 }
+        ];
+
+        let COURSES = FALLBACK_COURSES;
+        try {
+            const mod = await import('./js/courses.js');
+            if (Array.isArray(mod.LING_COURSES) && mod.LING_COURSES.length) COURSES = mod.LING_COURSES;
+        } catch (_) {}
+
+        let cat = 'all';
+        window.setCat = (c) => {
+            cat = c;
+            document.querySelectorAll('.c-btn').forEach(btn => {
+                const active = btn.dataset.c === c;
+                if (active) {
+                    btn.className = 'c-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white';
+                } else {
+                    const styles = {
+                        all: 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                        core: 'bg-blue-50 text-blue-700 hover:bg-blue-100',
+                        ext: 'bg-teal-50 text-teal-700 hover:bg-teal-100',
+                        elec: 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+                    };
+                    btn.className = `c-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${styles[btn.dataset.c]}`;
+                }
+            });
+            render();
+        };
+
+        window.render = () => {
+            const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+            const badge = {
+                core: ['bg-blue-100 text-blue-800', '[แกน]'],
+                ext:  ['bg-teal-100 text-teal-800', '[ต่อยอด]'],
+                elec: ['bg-purple-100 text-purple-800', '[เลือก]']
+            };
+            const rows = COURSES.filter(c => (cat === 'all' || c.type === cat) && (!q || c.th.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)));
+            document.getElementById('list').innerHTML = rows.map(c => {
+                const [cls, lbl] = badge[c.type];
+                return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold px-2 py-0.5 rounded ${cls}">${lbl}</span>
+                        <span class="text-slate-500">ปี ${c.year} เทอม ${c.sem} • ${c.credits} นก.</span>
+                    </div>
+                    <div class="font-bold text-slate-800">${c.th}</div>
+                    <div class="text-xs text-slate-500">${c.en}</div>
+                </div>`;
+            }).join('');
+        };
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบบันทึกผลการเรียน | หลักสูตรภาษาศาสตร์ 4 ปี</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ============================================================
+         AUTH SCREEN (LOGIN / REGISTER WITH USERNAME & PASSWORD)
+         ============================================================ -->
+    <div id="authScreen" class="fixed inset-0 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-800 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-brand-800 text-white px-6 py-6 text-center">
+                <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-graduation-cap text-3xl text-indigo-100"></i>
+                </div>
+                <h1 class="text-xl font-bold">แบบบันทึกผลการเรียน</h1>
+                <p class="text-xs text-indigo-100/80 mt-1">หลักสูตรภาษาศาสตร์ระดับปริญญาตรี (4 ปี • 33 รายวิชา)</p>
+            </div>
+            <div class="p-6 space-y-5">
+                <!-- Tabs -->
+                <div class="flex bg-slate-100 p-1 rounded-xl">
+                    <button id="tabSignIn" onclick="switchAuthTab('signin')" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-white text-brand-800 shadow-sm transition">
+                        เข้าสู่ระบบ
+                    </button>
+                    <button id="tabSignUp" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-800 transition">
+                        สมัครบัญชีใหม่
+                    </button>
+                </div>
+
+                <!-- Form -->
+                <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้ (Username)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="authUsername" autocomplete="username" placeholder="เช่น rapee_ling (a-z, 0-9, ., _, -)" required
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm transition">
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">ระบบจะผูกชื่อผู้ใช้กับคลาวด์อัตโนมัติ ไม่จำเป็นต้องกรอกอีเมล</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">รหัสผ่าน (Password)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="authPassword" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร" required
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm transition">
+                        </div>
+                    </div>
+
+                    <div id="authErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl p-3 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                        <span id="authErrorMsg"></span>
+                    </div>
+
+                    <button type="submit" id="authSubmitBtn" class="w-full py-3 bg-brand-700 hover:bg-brand-600 text-white rounded-xl text-sm font-bold transition shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span id="authSubmitText">เข้าสู่ระบบ</span>
+                    </button>
+                </form>
+
+                <div class="pt-2 border-t border-slate-100 text-center">
+                    <p class="text-xs text-slate-400">
+                        <i class="fa-solid fa-cloud text-brand-600 mr-1"></i>
+                        ซิงก์ข้อมูลข้ามเครื่องอัตโนมัติผ่าน Firebase Cloud
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MAIN APPLICATION (VISIBLE AFTER LOGIN)
+         ============================================================ -->
+    <div id="appShell" class="hidden min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-600 p-2.5 rounded-xl shadow-sm">
+                        <i class="fa-solid fa-graduation-cap text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold leading-tight">แบบบันทึกผลการเรียน</h1>
+                        <p class="text-xs text-slate-300">หลักสูตรภาษาศาสตร์ระดับปริญญาตรี • 4 ปี • 8 ภาคเรียน • 33 รายวิชา</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <!-- Sync Status Badge -->
+                    <div id="syncStatus" class="flex items-center gap-1.5 text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span>ซิงก์คลาวด์แล้ว</span>
+                    </div>
+
+                    <!-- Manual Save Button -->
+                    <button onclick="manualSave()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm" title="บันทึกข้อมูลขึ้นคลาวด์ทันที">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span class="hidden sm:inline">บันทึกข้อมูล</span>
+                    </button>
+
+                    <!-- Export / Import Buttons -->
+                    <button onclick="exportData()" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5" title="ส่งออกไฟล์สำรอง JSON">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden md:inline">Export</span>
+                    </button>
+                    <label class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="นำเข้าไฟล์ JSON">
+                        <i class="fa-solid fa-upload"></i>
+                        <span class="hidden md:inline">Import</span>
+                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                    </label>
+
+                    <!-- Logged-in User & Logout -->
+                    <div class="flex items-center gap-2 pl-2 border-l border-slate-700">
+                        <span class="text-xs sm:text-sm text-indigo-200 font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-user text-base"></i>
+                            <span id="headerUsername">user</span>
+                        </span>
+                        <button onclick="handleSignOut()" class="text-xs bg-rose-600/90 hover:bg-rose-500 text-white font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1" title="ออกจากระบบ">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span class="hidden sm:inline">ออกจากระบบ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Summary Dashboard Cards -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                    <div class="bg-brand-50 text-brand-700 p-3 rounded-xl">
+                        <i class="fa-solid fa-chart-line text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">GPAX สะสม</p>
+                        <p id="statGpax" class="text-2xl sm:text-3xl font-bold text-brand-800">0.00</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                    <div class="bg-teal-50 text-teal-700 p-3 rounded-xl">
+                        <i class="fa-solid fa-book-open text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">ลงคะแนนแล้ว</p>
+                        <p id="statCount" class="text-2xl sm:text-3xl font-bold text-teal-700">0<span class="text-base font-normal text-slate-400">/33</span></p>
+                    </div>
+                </div>
+
+                <div id="creditStatCard" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-4 transition-opacity">
+                    <div class="bg-indigo-50 text-indigo-700 p-3 rounded-xl">
+                        <i class="fa-solid fa-layer-group text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">หน่วยกิตที่ผ่าน</p>
+                        <p id="statCredits" class="text-2xl sm:text-3xl font-bold text-indigo-700">0<span class="text-base font-normal text-slate-400">/99</span></p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-center gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="creditModeLabel" class="text-xs sm:text-sm text-slate-700 font-semibold">คิดหน่วยกิต (3 นก./วิชา)</span>
+                        <button id="toggleCreditsBtn" onclick="toggleCredits()" class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-brand-700 transition-colors">
+                            <span id="toggleCreditsKnob" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                        <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">[แกน] <span id="countCore">0</span>/10</span>
+                        <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800">[ต่อยอด] <span id="countExt">0</span>/10</span>
+                        <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800">[เลือก] <span id="countElec">0</span>/13</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Year & Category Filters -->
+            <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-2" id="yearTabs">
+                    <button onclick="setYearFilter(0)" data-year="0" class="year-tab px-4 py-2 rounded-xl text-sm font-semibold transition bg-brand-700 text-white">ทั้งหมด</button>
+                    <button onclick="setYearFilter(1)" data-year="1" class="year-tab px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">ปี 1</button>
+                    <button onclick="setYearFilter(2)" data-year="2" class="year-tab px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">ปี 2</button>
+                    <button onclick="setYearFilter(3)" data-year="3" class="year-tab px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">ปี 3</button>
+                    <button onclick="setYearFilter(4)" data-year="4" class="year-tab px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">ปี 4</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2" id="categoryTabs">
+                    <span class="text-xs text-slate-500 font-medium mr-1">กรองหมวด:</span>
+                    <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-white">ทุกหมวด</button>
+                    <button onclick="setCategoryFilter('core')" data-cat="core" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-50 text-blue-700 hover:bg-blue-100">[แกน]</button>
+                    <button onclick="setCategoryFilter('ext')" data-cat="ext" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-teal-50 text-teal-700 hover:bg-teal-100">[ต่อยอด]</button>
+                    <button onclick="setCategoryFilter('elec')" data-cat="elec" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-purple-50 text-purple-700 hover:bg-purple-100">[เลือก]</button>
+                </div>
+            </section>
+
+            <!-- Course Tables Container -->
+            <section id="coursesContainer" class="space-y-6">
+                <!-- Rendered by JavaScript -->
+            </section>
+
+            <!-- Grading Scale Reference -->
+            <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-brand-700"></i> เกณฑ์การตัดเกรดมาตรฐาน (8 ระดับ)
+                </h3>
+                <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center text-xs">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2"><div class="font-bold text-emerald-700 text-sm">A (4.0)</div><div class="text-slate-600">80–100</div></div>
+                    <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-2"><div class="font-bold text-emerald-600 text-sm">B+ (3.5)</div><div class="text-slate-600">75–79</div></div>
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-2"><div class="font-bold text-sky-700 text-sm">B (3.0)</div><div class="text-slate-600">70–74</div></div>
+                    <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-2"><div class="font-bold text-sky-600 text-sm">C+ (2.5)</div><div class="text-slate-600">65–69</div></div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2"><div class="font-bold text-amber-700 text-sm">C (2.0)</div><div class="text-slate-600">60–64</div></div>
+                    <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-2"><div class="font-bold text-amber-600 text-sm">D+ (1.5)</div><div class="text-slate-600">55–59</div></div>
+                    <div class="bg-orange-50 border border-orange-200 rounded-xl p-2"><div class="font-bold text-orange-700 text-sm">D (1.0)</div><div class="text-slate-600">50–54</div></div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-2"><div class="font-bold text-rose-700 text-sm">F (0.0)</div><div class="text-slate-600">0–49</div></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============================================================
+         DETAIL MODAL (SUB-SCORES & RUBRIC VERIFICATION CHECKBOXES)
+         ============================================================ -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-start justify-between gap-3">
+                <div>
+                    <span id="modalBadge" class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-white/15 mb-1"></span>
+                    <h2 id="modalTitle" class="text-lg font-bold leading-snug"></h2>
+                    <p id="modalSubtitle" class="text-xs text-slate-300"></p>
+                </div>
+                <button onclick="closeDetailModal()" class="text-white/70 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5">
+                <!-- Sub-scores section -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator text-brand-700"></i> คะแนนย่อย (คะแนนเก็บ / สอบ)
+                    </h3>
+                    <div class="space-y-2.5" id="breakdownItems">
+                        <!-- Rendered dynamically -->
+                    </div>
+                    <button onclick="addCustomBreakdownItem()" class="mt-3 w-full py-2 border-2 border-dashed border-slate-300 hover:border-brand-600 text-slate-600 hover:text-brand-700 rounded-xl text-sm font-medium transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> เพิ่มรายการคะแนนเพิ่มเติม
+                    </button>
+                </div>
+
+                <!-- Rubric checkboxes section -->
+                <div class="border-t border-slate-200 pt-4">
+                    <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check text-teal-600"></i> ตรวจสอบเกณฑ์รูบริก / เงื่อนไขรายวิชา
+                    </h3>
+                    <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3" id="rubricChecksContainer">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Course Note section -->
+                <div class="border-t border-slate-200 pt-4">
+                    <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-note-sticky text-amber-500"></i> บันทึกเพิ่มเติมประจำวิชา (Notes)
+                    </h3>
+                    <textarea id="modalCourseNote" rows="2" placeholder="จดบันทึกสั้นๆ เช่น กำหนดส่งงาน, แหล่งอ้างอิง, หรือจุดที่ต้องทบทวน..."
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none resize-y transition"></textarea>
+                </div>
+
+                <!-- Total Preview -->
+                <div class="bg-brand-50 rounded-xl p-4 flex items-center justify-between border border-brand-100">
+                    <div>
+                        <p class="text-xs text-slate-600">ผลรวมคะแนนดิบจากคะแนนย่อย</p>
+                        <p id="modalTotalScore" class="text-2xl font-bold text-brand-800">0</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-600">เกรดที่ได้</p>
+                        <p id="modalGradePreview" class="text-2xl font-bold text-brand-800">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                <button onclick="clearCourseScore()" class="text-sm text-rose-600 hover:text-rose-700 font-medium px-3 py-2 rounded-lg hover:bg-rose-50 transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i> ล้างคะแนน
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeDetailModal()" class="text-sm text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl font-medium transition">ยกเลิก</button>
+                    <button onclick="saveDetailModal(false)" class="text-sm bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-xl font-semibold transition">
+                        บันทึกเฉพาะย่อย
+                    </button>
+                    <button onclick="saveDetailModal(true)" class="text-sm bg-brand-700 hover:bg-brand-600 text-white px-4 py-2 rounded-xl font-semibold transition shadow-sm">
+                        รวมคะแนนและบันทึก
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg"></span>
+    </div>
+
+    <!-- Firebase v10.12.2 Modular CDN SDK & App Logic -->
+    <script type="module">
+        import * as firebaseApp from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import * as firebaseAuth from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import * as firebaseFirestore from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ============================================================
+        // 1. EXACT FIREBASE CONFIGURATION
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyA01llos-9XTrV6z6PHAFlVf_zkndr6qrs",
+            authDomain: "grade-linguistics.firebaseapp.com",
+            projectId: "grade-linguistics",
+            storageBucket: "grade-linguistics.firebasestorage.app",
+            messagingSenderId: "293003181590",
+            appId: "1:293003181590:web:03b67552069862ae02bf37",
+            measurementId: "G-HMERQ8TH2R"
+        };
+
+        const app = firebaseApp.initializeApp(firebaseConfig);
+        const auth = firebaseAuth.getAuth(app);
+        const db = firebaseFirestore.getFirestore(app);
+
+        // บังคับให้ล็อกอินใหม่ทุกครั้งที่เปิดหน้าหรือรีเฟรช (ไม่จำ session ในเครื่อง)
+        firebaseAuth.setPersistence(auth, firebaseAuth.inMemoryPersistence)
+            .catch((err) => console.error("ไม่สามารถตั้งค่า inMemoryPersistence ได้:", err));
+
+        // ============================================================
+        // 2. ALL 33 COURSES (EXACTLY AS DESIGNED)
+        // ============================================================
+        const COURSES = [
+            // Year 1, Sem 1
+            { id: 'c01', year: 1, sem: 1, type: 'ext', th: 'ภาษาศาสตร์เบื้องต้น', en: 'Introduction to Linguistics', credits: 3 },
+            { id: 'c02', year: 1, sem: 1, type: 'core', th: 'สัทศาสตร์', en: 'Phonetics', credits: 3 },
+            { id: 'c03', year: 1, sem: 1, type: 'ext', th: 'ตรรกศาสตร์รูปนัยและคณิตศาสตร์เต็มหน่วยสำหรับภาษาศาสตร์', en: 'Formal Logic & Discrete Mathematics', credits: 3 },
+            // Year 1, Sem 2
+            { id: 'c04', year: 1, sem: 2, type: 'core', th: 'สัทวิทยา', en: 'Phonology', credits: 3 },
+            { id: 'c05', year: 1, sem: 2, type: 'ext', th: 'สถิติศาสตร์และการวิเคราะห์ข้อมูลสำหรับภาษาศาสตร์', en: 'Statistics & Quantitative Methods', credits: 3 },
+            { id: 'c06', year: 1, sem: 2, type: 'ext', th: 'การเขียนโปรแกรมและทักษะเชิงคำนวณสำหรับนักภาษาศาสตร์', en: 'Programming & Computational Skills', credits: 3 },
+            // Year 2, Sem 1
+            { id: 'c07', year: 2, sem: 1, type: 'core', th: 'วิทยาหน่วยคำ', en: 'Morphology', credits: 3 },
+            { id: 'c08', year: 2, sem: 1, type: 'core', th: 'วากยสัมพันธ์', en: 'Syntax', credits: 3 },
+            { id: 'c09', year: 2, sem: 1, type: 'ext', th: 'ภาษาต่างประเทศต่างโครงสร้างและภาษาโบราณสำหรับนักภาษาศาสตร์', en: 'Typologically Diverse & Classical Languages', credits: 3 },
+            { id: 'c10', year: 2, sem: 1, type: 'elec', th: 'ภาษาศาสตร์คลังข้อมูล', en: 'Corpus Linguistics', credits: 3 },
+            // Year 2, Sem 2
+            { id: 'c11', year: 2, sem: 2, type: 'core', th: 'อรรถศาสตร์', en: 'Semantics', credits: 3 },
+            { id: 'c12', year: 2, sem: 2, type: 'core', th: 'ภาษาศาสตร์สังคม', en: 'Sociolinguistics', credits: 3 },
+            { id: 'c13', year: 2, sem: 2, type: 'ext', th: 'ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา', en: 'Linguistic Typology & Language Universals', credits: 3 },
+            { id: 'c14', year: 2, sem: 2, type: 'elec', th: 'ภาษาศาสตร์ภาษามือ', en: 'Sign Language Linguistics', credits: 3 },
+            { id: 'c15', year: 2, sem: 2, type: 'elec', th: 'พจนานุกรมวิทยาและศัพท์วิทยา', en: 'Lexicography & Lexicology', credits: 3 },
+            // Year 3, Sem 1
+            { id: 'c16', year: 3, sem: 1, type: 'core', th: 'วัจนปฏิบัติศาสตร์', en: 'Pragmatics', credits: 3 },
+            { id: 'c17', year: 3, sem: 1, type: 'core', th: 'จิตภาษาศาสตร์', en: 'Psycholinguistics', credits: 3 },
+            { id: 'c18', year: 3, sem: 1, type: 'ext', th: 'ระเบียบวิธีวิจัยและสถิติทางภาษาศาสตร์', en: 'Research Methods & Quantitative Linguistics', credits: 3 },
+            { id: 'c19', year: 3, sem: 1, type: 'elec', th: 'ภาษาศาสตร์ปริชาน', en: 'Cognitive Linguistics', credits: 3 },
+            { id: 'c20', year: 3, sem: 1, type: 'elec', th: 'ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์', en: 'Anthropological Linguistics & Ethnolinguistics', credits: 3 },
+            { id: 'c21', year: 3, sem: 1, type: 'elec', th: 'การรับภาษาแรกและพัฒนาการทางภาษา', en: 'First Language Acquisition', credits: 3 },
+            // Year 3, Sem 2
+            { id: 'c22', year: 3, sem: 2, type: 'core', th: 'ภาษาศาสตร์เชิงประวัติ', en: 'Historical Linguistics', credits: 3 },
+            { id: 'c23', year: 3, sem: 2, type: 'core', th: 'ภาษาศาสตร์คอมพิวเตอร์', en: 'Computational Linguistics', credits: 3 },
+            { id: 'c24', year: 3, sem: 2, type: 'elec', th: 'การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท', en: 'Discourse Analysis & Text Linguistics', credits: 3 },
+            { id: 'c25', year: 3, sem: 2, type: 'elec', th: 'ประสาทภาษาศาสตร์', en: 'Neurolinguistics', credits: 3 },
+            { id: 'c26', year: 3, sem: 2, type: 'elec', th: 'ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง', en: 'Applied Linguistics & Second Language Acquisition', credits: 3 },
+            // Year 4, Sem 1
+            { id: 'c27', year: 4, sem: 1, type: 'ext', th: 'ภาษาศาสตร์ภาคสนามและการจัดทำเอกสารภาษา', en: 'Field Linguistics & Language Documentation', credits: 3 },
+            { id: 'c28', year: 4, sem: 1, type: 'ext', th: 'ภาษาศาสตร์เฉพาะภาษาและเฉพาะภูมิภาค', en: 'Language & Area-Specific Linguistics', credits: 3 },
+            { id: 'c29', year: 4, sem: 1, type: 'elec', th: 'วัจนลีลาศาสตร์และการแปลศึกษา', en: 'Stylistics & Translation Studies', credits: 3 },
+            { id: 'c30', year: 4, sem: 1, type: 'elec', th: 'ภาษาศาสตร์เชิงคลินิก', en: 'Clinical Linguistics', credits: 3 },
+            // Year 4, Sem 2
+            { id: 'c31', year: 4, sem: 2, type: 'ext', th: 'ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา', en: 'History of Linguistics & Philosophy of Language', credits: 3 },
+            { id: 'c32', year: 4, sem: 2, type: 'elec', th: 'ภาษาศาสตร์เชิงวิวัฒนาการและชีวภาษาศาสตร์', en: 'Evolutionary Linguistics & Biolinguistics', credits: 3 },
+            { id: 'c33', year: 4, sem: 2, type: 'elec', th: 'นิติภาษาศาสตร์', en: 'Forensic Linguistics', credits: 3 },
+        ];
+
+        const DEFAULT_RUBRICS = [
+            { id: 'r1', label: 'ส่งงานครบตามกำหนด / คะแนนเก็บ' },
+            { id: 'r2', label: 'ผ่านเกณฑ์เวลาเรียนตามข้อบังคับ' },
+            { id: 'r3', label: 'เข้าสอบกลางภาคและปลายภาคครบถ้วน' }
+        ];
+
+        // ============================================================
+        // 3. STATE & AUTHENTICATION (USERNAME -> EMAIL MAPPING)
+        // ============================================================
+        let currentUser = null;
+        let authMode = 'signin';
+        let userScores = {}; // { [courseId]: { total: number|null, items: [{label, score}], rubrics: {r1: bool, ...} } }
+        let useCredits = true;
+        let yearFilter = 0;
+        let categoryFilter = 'all';
+        let activeModalCourseId = null;
+        let modalTempItems = [];
+        let modalTempRubrics = {};
+        let saveTimer = null;
+        let unsubscribeGrades = null;
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function usernameToEmail(username) {
+            const clean = username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+            return `${clean}@linguistics.local`;
+        }
+
+        function emailToUsername(email) {
+            return email ? email.replace('@linguistics.local', '') : 'user';
+        }
+
+        function getLocalKey(uid) {
+            return `ling_grades_backup_${uid}`;
+        }
+
+        firebaseAuth.onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('appShell').classList.remove('hidden');
+                document.getElementById('headerUsername').textContent = emailToUsername(user.email);
+                subscribeUserData(user.uid);
+            } else {
+                if (unsubscribeGrades) {
+                    unsubscribeGrades();
+                    unsubscribeGrades = null;
+                }
+                document.getElementById('authScreen').classList.remove('hidden');
+                document.getElementById('appShell').classList.add('hidden');
+                userScores = {};
+            }
+        });
+
+        window.switchAuthTab = (mode) => {
+            authMode = mode;
+            const inTab = document.getElementById('tabSignIn');
+            const upTab = document.getElementById('tabSignUp');
+            const btnText = document.getElementById('authSubmitText');
+            hideAuthError();
+            if (mode === 'signin') {
+                inTab.className = 'flex-1 py-2 rounded-lg text-sm font-semibold bg-white text-brand-800 shadow-sm transition';
+                upTab.className = 'flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-800 transition';
+                btnText.textContent = 'เข้าสู่ระบบ';
+            } else {
+                upTab.className = 'flex-1 py-2 rounded-lg text-sm font-semibold bg-white text-brand-800 shadow-sm transition';
+                inTab.className = 'flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-800 transition';
+                btnText.textContent = 'สมัครบัญชีใหม่';
+            }
+        };
+
+        function showAuthError(msg) {
+            document.getElementById('authErrorMsg').textContent = msg;
+            document.getElementById('authErrorBox').classList.remove('hidden');
+        }
+        function hideAuthError() {
+            document.getElementById('authErrorBox').classList.add('hidden');
+        }
+
+        window.handleAuthSubmit = async (e) => {
+            e.preventDefault();
+            hideAuthError();
+            const rawUsername = document.getElementById('authUsername').value.trim();
+            const password = document.getElementById('authPassword').value;
+
+            const cleanUsername = rawUsername.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+            if (!cleanUsername || cleanUsername.length < 3) {
+                showAuthError('กรุณาตั้งชื่อผู้ใช้เป็นภาษาอังกฤษหรือตัวเลขอย่างน้อย 3 ตัวอักษร (a-z, 0-9, ., _, -)');
+                return;
+            }
+            if (password.length < 6) {
+                showAuthError('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
+                return;
+            }
+
+            const email = usernameToEmail(cleanUsername);
+            const btn = document.getElementById('authSubmitBtn');
+            btn.disabled = true;
+
+            try {
+                if (authMode === 'signin') {
+                    await firebaseAuth.signInWithEmailAndPassword(auth, email, password);
+                    showToast(`ยินดีต้อนรับกลับคุณ ${cleanUsername}`);
+                } else {
+                    await firebaseAuth.createUserWithEmailAndPassword(auth, email, password);
+                    showToast(`สมัครบัญชี ${cleanUsername} สำเร็จแล้ว`);
+                }
+            } catch (err) {
+                console.error(err);
+                const code = err.code || '';
+                if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                    showAuthError('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+                } else if (code === 'auth/email-already-in-use') {
+                    showAuthError('ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาใช้ชื่ออื่นหรือกดแท็บ "เข้าสู่ระบบ"');
+                } else if (code === 'auth/weak-password') {
+                    showAuthError('รหัสผ่านสั้นเกินไป (ต้องมีอย่างน้อย 6 ตัวอักษร)');
+                } else if (code === 'auth/network-request-failed') {
+                    showAuthError('ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบสัญญาณเน็ตแล้วลองใหม่อีกครั้ง');
+                } else if (code === 'auth/too-many-requests') {
+                    showAuthError('พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่');
+                } else if (code === 'auth/invalid-email') {
+                    showAuthError('รูปแบบชื่อผู้ใช้ไม่ถูกต้อง กรุณาใช้เฉพาะ a-z, 0-9, ., _, -');
+                } else {
+                    showAuthError('เกิดข้อผิดพลาดในการยืนยันตัวตน กรุณาลองใหม่อีกครั้ง');
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.handleSignOut = async () => {
+            try {
+                await firebaseAuth.signOut(auth);
+                document.getElementById('authPassword').value = '';
+                showToast('ออกจากระบบแล้ว');
+            } catch (err) {
+                showToast('ไม่สามารถออกจากระบบได้', true);
+            }
+        };
+
+        // ============================================================
+        // 4. FIRESTORE + LOCALSTORAGE PERSISTENCE
+        // ============================================================
+        function subscribeUserData(uid) {
+            if (unsubscribeGrades) unsubscribeGrades();
+            setSyncStatus('saving', 'กำลังเชื่อมต่อคลาวด์...');
+            const docRef = firebaseFirestore.doc(db, 'users', uid, 'data', 'grades');
+            unsubscribeGrades = firebaseFirestore.onSnapshot(
+                docRef,
+                (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        userScores = data.scores || {};
+                        if (typeof data.useCredits === 'boolean') useCredits = data.useCredits;
+                        saveToLocalBackup(uid);
+                    } else {
+                        const local = loadFromLocalBackup(uid);
+                        if (local) {
+                            userScores = local.scores || {};
+                            if (typeof local.useCredits === 'boolean') useCredits = local.useCredits;
+                        } else {
+                            userScores = {};
+                        }
+                    }
+                    updateCreditToggleUI();
+                    if (!activeModalCourseId) {
+                        renderAll();
+                    }
+                    setSyncStatus('synced', 'ซิงก์คลาวด์แล้ว');
+                },
+                (err) => {
+                    console.warn("Firestore snapshot error, falling back to localStorage:", err);
+                    const local = loadFromLocalBackup(uid);
+                    if (local) {
+                        userScores = local.scores || {};
+                        if (typeof local.useCredits === 'boolean') useCredits = local.useCredits;
+                    }
+                    updateCreditToggleUI();
+                    renderAll();
+                    setSyncStatus('offline', 'ออฟไลน์/บันทึกในเครื่อง');
+                }
+            );
+        }
+
+        function saveToLocalBackup(uid) {
+            try {
+                localStorage.setItem(getLocalKey(uid), JSON.stringify({
+                    scores: userScores,
+                    useCredits,
+                    updatedAt: new Date().toISOString()
+                }));
+            } catch (e) {}
+        }
+
+        function loadFromLocalBackup(uid) {
+            try {
+                const raw = localStorage.getItem(getLocalKey(uid));
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function scheduleSave() {
+            if (!currentUser) return;
+            saveToLocalBackup(currentUser.uid);
+            setSyncStatus('saving', 'กำลังบันทึก...');
+            if (saveTimer) clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                persistToFirestore();
+            }, 500);
+        }
+
+        async function persistToFirestore(showSuccessToast = false) {
+            if (!currentUser) return;
+            const uid = currentUser.uid;
+            saveToLocalBackup(uid);
+            setSyncStatus('saving', 'กำลังบันทึก...');
+            try {
+                const docRef = firebaseFirestore.doc(db, 'users', uid, 'data', 'grades');
+                await firebaseFirestore.setDoc(docRef, {
+                    scores: userScores,
+                    useCredits,
+                    username: emailToUsername(currentUser.email),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                setSyncStatus('synced', 'ซิงก์คลาวด์แล้ว');
+                if (showSuccessToast) showToast('บันทึกข้อมูลขึ้นคลาวด์เรียบร้อยแล้ว');
+            } catch (err) {
+                console.error("Firestore save error:", err);
+                setSyncStatus('offline', 'ออฟไลน์/บันทึกในเครื่อง');
+                if (showSuccessToast) showToast('บันทึกในเครื่องแล้ว (คลาวด์ไม่พร้อมใช้งาน)', true);
+            }
+        }
+
+        window.manualSave = () => {
+            if (saveTimer) clearTimeout(saveTimer);
+            persistToFirestore(true);
+        };
+
+        // ============================================================
+        // 5. GRADING SCALE (STANDARD 8 GRADES)
+        // ============================================================
+        function getGradeInfo(score) {
+            if (score === null || score === undefined || score === '' || isNaN(score)) {
+                return { letter: '-', point: null, badgeClass: 'bg-slate-100 text-slate-400' };
+            }
+            const s = Number(score);
+            if (s >= 80) return { letter: 'A', point: 4.0, badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-200' };
+            if (s >= 75) return { letter: 'B+', point: 3.5, badgeClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+            if (s >= 70) return { letter: 'B', point: 3.0, badgeClass: 'bg-sky-100 text-sky-800 border border-sky-200' };
+            if (s >= 65) return { letter: 'C+', point: 2.5, badgeClass: 'bg-sky-50 text-sky-700 border border-sky-200' };
+            if (s >= 60) return { letter: 'C', point: 2.0, badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200' };
+            if (s >= 55) return { letter: 'D+', point: 1.5, badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200' };
+            if (s >= 50) return { letter: 'D', point: 1.0, badgeClass: 'bg-orange-100 text-orange-800 border border-orange-200' };
+            return { letter: 'F', point: 0.0, badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200' };
+        }
+
+        function getTypeBadge(type) {
+            if (type === 'core') return '<span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800">[แกน]</span>';
+            if (type === 'ext') return '<span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800">[ต่อยอด]</span>';
+            return '<span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-purple-100 text-purple-800">[เลือก]</span>';
+        }
+
+        // ============================================================
+        // 6. RENDERING
+        // ============================================================
+        function renderAll() {
+            renderDashboard();
+            renderTables();
+        }
+
+        function renderDashboard() {
+            let totalWeighted = 0, totalWeight = 0;
+            let gradedCount = 0, earnedCredits = 0;
+            let coreGraded = 0, extGraded = 0, elecGraded = 0;
+
+            COURSES.forEach(c => {
+                const g = getGradeInfo(userScores[c.id]?.total);
+                if (g.point !== null) {
+                    gradedCount++;
+                    if (c.type === 'core') coreGraded++;
+                    if (c.type === 'ext') extGraded++;
+                    if (c.type === 'elec') elecGraded++;
+                    const w = useCredits ? c.credits : 1;
+                    totalWeighted += g.point * w;
+                    totalWeight += w;
+                    if (g.point > 0) earnedCredits += c.credits;
+                }
+            });
+
+            const totalCourses = COURSES.length;
+            const totalCredits = COURSES.reduce((sum, c) => sum + c.credits, 0);
+            document.getElementById('statGpax').textContent = totalWeight > 0 ? (totalWeighted / totalWeight).toFixed(2) : '0.00';
+            document.getElementById('statCount').innerHTML = `${gradedCount}<span class="text-base font-normal text-slate-400">/${totalCourses}</span>`;
+            document.getElementById('statCredits').innerHTML = useCredits
+                ? `${earnedCredits}<span class="text-base font-normal text-slate-400">/${totalCredits}</span>`
+                : `-`;
+            document.getElementById('countCore').textContent = coreGraded;
+            document.getElementById('countExt').textContent = extGraded;
+            document.getElementById('countElec').textContent = elecGraded;
+            document.getElementById('creditStatCard').classList.toggle('opacity-40', !useCredits);
+            document.getElementById('creditModeLabel').textContent = useCredits ? 'คิดหน่วยกิต (3 นก./วิชา)' : 'ไม่คิดหน่วยกิต (เฉลี่ยเท่ากัน)';
+        }
+
+        function renderTables() {
+            const container = document.getElementById('coursesContainer');
+            const years = yearFilter === 0 ? [1, 2, 3, 4] : [yearFilter];
+            let html = '';
+
+            years.forEach(year => {
+                [1, 2].forEach(sem => {
+                    let semCourses = COURSES.filter(c => c.year === year && c.sem === sem);
+                    if (categoryFilter !== 'all') {
+                        semCourses = semCourses.filter(c => c.type === categoryFilter);
+                    }
+                    if (semCourses.length === 0) return;
+
+                    const mainCourses = semCourses.filter(c => c.type === 'core' || c.type === 'ext');
+                    const elecCourses = semCourses.filter(c => c.type === 'elec');
+
+                    // Calculate Semester GPA (always from all courses in that term regardless of category filter)
+                    const allTermCourses = COURSES.filter(c => c.year === year && c.sem === sem);
+                    let sWeighted = 0, sWeight = 0, sGraded = 0;
+                    allTermCourses.forEach(c => {
+                        const g = getGradeInfo(userScores[c.id]?.total);
+                        if (g.point !== null) {
+                            sGraded++;
+                            const w = useCredits ? c.credits : 1;
+                            sWeighted += g.point * w;
+                            sWeight += w;
+                        }
+                    });
+                    const semGpa = sWeight > 0 ? (sWeighted / sWeight).toFixed(2) : '-';
+
+                    html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="bg-brand-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">ปี ${year}</span>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">ชั้นปีที่ ${year} • ภาคเรียนที่ ${sem}</h2>
+                                <span class="text-xs text-slate-500">(${semCourses.length} รายวิชา${categoryFilter !== 'all' ? ' จาก ' + allTermCourses.length : ''})</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm">
+                                <span class="text-slate-500 text-xs">ลงคะแนนแล้ว ${semCourses.filter(c => getGradeInfo(userScores[c.id]?.total).point !== null).length}/${semCourses.length}</span>
+                                <span class="bg-white border border-slate-300 px-3 py-1 rounded-xl font-bold text-brand-800">
+                                    GPA: <span class="text-base">${semGpa}</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/70 text-slate-500 text-xs uppercase tracking-wide border-b border-slate-200">
+                                        <th class="py-2.5 px-4 w-24">หมวดวิชา</th>
+                                        <th class="py-2.5 px-4">รายวิชา</th>
+                                        ${useCredits ? '<th class="py-2.5 px-3 text-center w-20">หน่วยกิต</th>' : ''}
+                                        <th class="py-2.5 px-3 text-center w-32">คะแนนดิบ (0–100)</th>
+                                        <th class="py-2.5 px-3 text-center w-24">เกรด</th>
+                                        <th class="py-2.5 px-4 text-center w-36">รายละเอียดคะแนน</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${mainCourses.map(c => renderCourseRow(c)).join('')}
+                                    ${elecCourses.length > 0 && mainCourses.length > 0 ? `
+                                        <tr class="bg-slate-100">
+                                            <td colspan="${useCredits ? 6 : 5}" class="py-1.5 px-4 border-t-2 border-b-2 border-slate-400 text-xs font-bold text-slate-700">
+                                                <i class="fa-solid fa-minus mr-1.5 text-slate-500"></i> หมวดวิชาเลือกเฉพาะทาง (${elecCourses.length} รายวิชา)
+                                            </td>
+                                        </tr>
+                                    ` : ''}
+                                    ${elecCourses.map(c => renderCourseRow(c)).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>`;
+                });
+            });
+
+            if (!html) {
+                html = `<div class="bg-white rounded-2xl p-10 text-center text-slate-400 border border-slate-200">ไม่พบรายวิชาตามตัวกรองที่เลือก</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderCourseRow(c) {
+            const entry = userScores[c.id] || {};
+            const scoreVal = entry.total !== undefined && entry.total !== null ? entry.total : '';
+            const g = getGradeInfo(entry.total);
+            const hasItems = Array.isArray(entry.items) && entry.items.some(i => i.score !== '' && i.score !== null);
+            const hasNote = typeof entry.note === 'string' && entry.note.trim().length > 0;
+            const rubricDone = entry.rubrics ? Object.values(entry.rubrics).filter(Boolean).length : 0;
+
+            return `
+            <tr class="hover:bg-brand-50/30 transition">
+                <td class="py-3 px-4 whitespace-nowrap">${getTypeBadge(c.type)}</td>
+                <td class="py-3 px-4">
+                    <div class="font-semibold text-slate-800">${c.th}</div>
+                    <div class="text-xs text-slate-500">${c.en}</div>
+                </td>
+                ${useCredits ? `<td class="py-3 px-3 text-center text-slate-600 font-medium">${c.credits}</td>` : ''}
+                <td class="py-3 px-3 text-center">
+                    <input type="number" min="0" max="100" step="0.01"
+                        value="${scoreVal}"
+                        placeholder="0–100"
+                        onchange="updateDirectScore('${c.id}', this.value)"
+                        oninput="previewRowGrade('${c.id}', this.value)"
+                        class="w-24 text-center font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition">
+                </td>
+                <td class="py-3 px-3 text-center">
+                    <span id="grade-badge-${c.id}" class="inline-block min-w-[3rem] px-2.5 py-1 rounded-lg font-bold text-sm ${g.badgeClass}">${g.letter}</span>
+                </td>
+                <td class="py-3 px-4 text-center">
+                    <button onclick="openDetailModal('${c.id}')"
+                        class="text-xs font-semibold px-3 py-1.5 rounded-lg border transition inline-flex items-center gap-1.5 ${hasItems || hasNote || rubricDone > 0 ? 'bg-brand-50 border-brand-200 text-brand-800 hover:bg-brand-100' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-100'}">
+                        <i class="fa-solid fa-sliders"></i> รายละเอียด
+                        ${rubricDone > 0 ? `<span class="text-[10px] bg-teal-600 text-white px-1.5 rounded-full">${rubricDone}</span>` : ''}
+                    </button>
+                </td>
+            </tr>`;
+        }
+
+        // ============================================================
+        // 7. INTERACTIONS & MODAL
+        // ============================================================
+        window.setYearFilter = (year) => {
+            yearFilter = year;
+            document.querySelectorAll('.year-tab').forEach(btn => {
+                const isActive = Number(btn.dataset.year) === year;
+                btn.className = `year-tab px-4 py-2 rounded-xl text-sm font-semibold transition ${isActive ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+            });
+            renderTables();
+        };
+
+        window.setCategoryFilter = (cat) => {
+            categoryFilter = cat;
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                const active = btn.dataset.cat === cat;
+                if (active) {
+                    btn.className = 'cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-white';
+                } else {
+                    const styles = {
+                        all: 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                        core: 'bg-blue-50 text-blue-700 hover:bg-blue-100',
+                        ext: 'bg-teal-50 text-teal-700 hover:bg-teal-100',
+                        elec: 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+                    };
+                    btn.className = `cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition ${styles[btn.dataset.cat]}`;
+                }
+            });
+            renderTables();
+        };
+
+        window.toggleCredits = () => {
+            useCredits = !useCredits;
+            updateCreditToggleUI();
+            renderAll();
+            scheduleSave();
+        };
+
+        function updateCreditToggleUI() {
+            const btn = document.getElementById('toggleCreditsBtn');
+            const knob = document.getElementById('toggleCreditsKnob');
+            btn.classList.toggle('bg-brand-700', useCredits);
+            btn.classList.toggle('bg-slate-300', !useCredits);
+            knob.classList.toggle('translate-x-6', useCredits);
+            knob.classList.toggle('translate-x-1', !useCredits);
+        }
+
+        window.previewRowGrade = (courseId, val) => {
+            const g = getGradeInfo(val === '' ? null : Number(val));
+            const badge = document.getElementById(`grade-badge-${courseId}`);
+            if (badge) {
+                badge.textContent = g.letter;
+                badge.className = `inline-block min-w-[3rem] px-2.5 py-1 rounded-lg font-bold text-sm ${g.badgeClass}`;
+            }
+        };
+
+        window.updateDirectScore = (courseId, val) => {
+            const num = val === '' ? null : Math.max(0, Math.min(100, Number(val)));
+            if (!userScores[courseId]) userScores[courseId] = { total: null, items: [], rubrics: {}, note: '' };
+            userScores[courseId].total = isNaN(num) ? null : num;
+            renderAll();
+            scheduleSave();
+        };
+
+        // Detail Modal
+        window.openDetailModal = (courseId) => {
+            activeModalCourseId = courseId;
+            const c = COURSES.find(x => x.id === courseId);
+            const entry = userScores[courseId] || { total: null, items: [], rubrics: {} };
+
+            document.getElementById('modalBadge').textContent = c.type === 'core' ? '[แกน] วิชาแกนหลัก' : (c.type === 'ext' ? '[ต่อยอด] วิชาพื้นฐาน/ต่อยอด' : '[เลือก] วิชาเลือกเฉพาะทาง');
+            document.getElementById('modalTitle').textContent = c.th;
+            document.getElementById('modalSubtitle').textContent = `${c.en} • ชั้นปีที่ ${c.year} ภาคเรียนที่ ${c.sem}`;
+
+            if (Array.isArray(entry.items) && entry.items.length > 0) {
+                modalTempItems = JSON.parse(JSON.stringify(entry.items));
+            } else {
+                modalTempItems = [
+                    { label: 'คะแนนเก็บ / งาน (Coursework)', score: '' },
+                    { label: 'สอบกลางภาค (Midterm)', score: '' },
+                    { label: 'สอบปลายภาค (Final)', score: '' }
+                ];
+            }
+            modalTempRubrics = JSON.parse(JSON.stringify(entry.rubrics || {}));
+            document.getElementById('modalCourseNote').value = entry.note || '';
+            renderModalItems();
+            renderModalRubrics();
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDetailModal = () => {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeModalCourseId = null;
+            renderAll();
+        };
+
+        function renderModalItems() {
+            const container = document.getElementById('breakdownItems');
+            container.innerHTML = modalTempItems.map((item, idx) => `
+                <div class="flex items-center gap-2">
+                    <input type="text" value="${escapeHtml(item.label)}"
+                        oninput="updateModalItemLabel(${idx}, this.value)"
+                        placeholder="ชื่อรายการคะแนน"
+                        class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-600 outline-none">
+                    <input type="number" step="0.01" value="${escapeHtml(item.score ?? '')}"
+                        oninput="updateModalItemScore(${idx}, this.value)"
+                        placeholder="0"
+                        class="w-24 text-center font-semibold px-2 py-2 rounded-xl border border-slate-300 text-sm focus:border-brand-600 outline-none">
+                    <button onclick="removeModalItem(${idx})" class="text-slate-400 hover:text-rose-600 p-2" title="ลบรายการนี้">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+            updateModalTotal();
+        }
+
+        function renderModalRubrics() {
+            const container = document.getElementById('rubricChecksContainer');
+            container.innerHTML = DEFAULT_RUBRICS.map(r => `
+                <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" ${modalTempRubrics[r.id] ? 'checked' : ''}
+                        onchange="toggleModalRubric('${r.id}', this.checked)"
+                        class="w-4 h-4 accent-teal-600 rounded">
+                    <span>${r.label}</span>
+                </label>
+            `).join('');
+        }
+
+        window.updateModalItemLabel = (idx, val) => { modalTempItems[idx].label = val; };
+        window.updateModalItemScore = (idx, val) => { modalTempItems[idx].score = val; updateModalTotal(); };
+        window.removeModalItem = (idx) => { modalTempItems.splice(idx, 1); renderModalItems(); };
+        window.addCustomBreakdownItem = () => { modalTempItems.push({ label: 'รายการเพิ่มเติม', score: '' }); renderModalItems(); };
+        window.toggleModalRubric = (id, checked) => { modalTempRubrics[id] = checked; };
+
+        function updateModalTotal() {
+            let sum = 0, hasAny = false;
+            modalTempItems.forEach(i => {
+                if (i.score !== '' && !isNaN(Number(i.score))) {
+                    sum += Number(i.score);
+                    hasAny = true;
+                }
+            });
+            const displaySum = hasAny ? Math.round(sum * 100) / 100 : 0;
+            document.getElementById('modalTotalScore').textContent = displaySum;
+            document.getElementById('modalGradePreview').textContent = getGradeInfo(hasAny ? displaySum : null).letter;
+        }
+
+        window.saveDetailModal = (applySumToMain) => {
+            if (!activeModalCourseId) return;
+            const prev = userScores[activeModalCourseId] || { total: null };
+            let nextTotal = prev.total;
+
+            if (applySumToMain) {
+                let sum = 0, hasAny = false;
+                modalTempItems.forEach(i => {
+                    if (i.score !== '' && !isNaN(Number(i.score))) {
+                        sum += Number(i.score);
+                        hasAny = true;
+                    }
+                });
+                nextTotal = hasAny ? Math.min(100, Math.max(0, Math.round(sum * 100) / 100)) : null;
+            }
+
+            const noteVal = document.getElementById('modalCourseNote').value.trim();
+            userScores[activeModalCourseId] = {
+                total: nextTotal,
+                items: modalTempItems,
+                rubrics: modalTempRubrics,
+                note: noteVal
+            };
+            closeDetailModal();
+            renderAll();
+            scheduleSave();
+            showToast(applySumToMain ? 'รวมคะแนนย่อยและบันทึกแล้ว' : 'บันทึกรายละเอียดย่อยแล้ว');
+        };
+
+        window.clearCourseScore = () => {
+            if (!activeModalCourseId) return;
+            if (!confirm('ยืนยันว่าต้องการล้างคะแนนและรายละเอียดของรายวิชานี้?')) return;
+            delete userScores[activeModalCourseId];
+            closeDetailModal();
+            renderAll();
+            scheduleSave();
+            showToast('ล้างคะแนนรายวิชานี้แล้ว');
+        };
+
+        // Export / Import JSON
+        window.exportData = () => {
+            const payload = {
+                app: 'linguistics-grade-tracker',
+                exportedAt: new Date().toISOString(),
+                username: currentUser ? emailToUsername(currentUser.email) : null,
+                useCredits,
+                scores: userScores
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `linguistics_grades_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์สำรอง JSON เรียบร้อยแล้ว');
+        };
+
+        window.importData = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data && typeof data.scores === 'object') {
+                        userScores = data.scores;
+                        if (typeof data.useCredits === 'boolean') useCredits = data.useCredits;
+                        updateCreditToggleUI();
+                        renderAll();
+                        scheduleSave();
+                        showToast('นำเข้าข้อมูลเรียบร้อยแล้ว');
+                    } else {
+                        showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง', true);
+                    }
+                } catch (err) {
+                    showToast('ไม่สามารถอ่านไฟล์ JSON ได้', true);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        function setSyncStatus(state, text) {
+            const el = document.getElementById('syncStatus');
+            let icon = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            if (state === 'saving') icon = '<i class="fa-solid fa-spinner fa-spin text-indigo-300"></i>';
+            if (state === 'offline') icon = '<i class="fa-solid fa-hard-drive text-amber-400"></i>';
+            el.innerHTML = `${icon}<span>${text}</span>`;
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = msg;
+            icon.className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-emerald-400';
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
+        }
+    </script>
+</body>
+</html>
