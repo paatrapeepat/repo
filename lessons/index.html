@@ -411,7 +411,7 @@
 <div class="p-6 sm:p-8 space-y-5 text-left">
   <div class="text-xs font-semibold text-slate-500">หมวดที่ ${item.moduleIdx + 1}: ${item.moduleTitle}</div>
 
-  ${state.notice ? `<div class="rounded-xl ${quizStatus[item.key] === 'failed' ? 'bg-rose-50 border-rose` : ''}
+${state.notice ? `<div class="rounded-xl ${quizStatus[item.key] === 'failed' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-800'} border px-4 py-3 text-sm font-semibold">${state.notice}</div>` : ''}
   <div id="lessonContentBox" class="rounded-xl bg-slate-50 border border-slate-200 p-5 text-sm text-slate-700 space-y-3">
     <p>ยังไม่มีเนื้อหาบทเรียนและข้อสอบจริงสำหรับหัวข้อนี้ (ใส่ปุ่มสำหรับทดสอบเงื่อนไขไว้ก่อน)</p>
     <p class="text-xs text-slate-500">เงื่อนไข: ต้อง <strong>ทำแบบทดสอบผ่าน</strong> ก่อนจึงจะไปเรื่องถัดไปได้ หากไม่ผ่านจะต้องกด <strong>สอบซ่อม</strong></p>
