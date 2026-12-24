@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลนักศึกษาและคณาจารย์ | หลักสูตรภาษาศาสตร์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Sarabun', 'sans-serif'] }, colors: { brand: { 50:'#eef2ff',100:'#e0e7ff',600:'#4f46e5',700:'#4338ca',900:'#1e1b4b' } } } }
+        }
+    </script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+        .org-line-v { width: 2px; background-color: #cbd5e1; margin: 0 auto; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-600 p-2.5 rounded-xl"><i class="fa-solid fa-language text-xl text-white"></i></div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold leading-tight">หลักสูตรภาษาศาสตร์</h1>
+                    <p class="text-xs text-slate-300">Linguistics Institution In Gemini University</p>
+                </div>
+            </div>
+            <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <a href="../index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">หน้าหลัก</a>
+                <a href="../curriculum.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">หลักสูตร</a>
+                <a href="../schedule.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">ตาราง</a>
+                <a href="../study/index.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">ข้อมูลนักศึกษา</a>
+                <a href="../lessons/index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">บทเรียน</a>
+                <a href="../grades.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">ประเมิน</a>
+                <a href="../labs/index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">แล็บ</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Switcher Tabs -->
+        <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm inline-flex gap-2">
+            <button id="tabFaculty" onclick="switchTab('faculty')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-chalkboard-user"></i> ข้อมูลอาจารย์ (โครงข่ายบริหารหลักสูตร)
+            </button>
+            <button id="tabStudents" onclick="switchTab('students')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+                <i class="fa-solid fa-user-graduate"></i> ข้อมูลนักศึกษา (1001–1012)
+            </button>
+        </div>
+
+        <!-- FACULTY PANEL -->
+        <section id="panelFaculty" class="space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="text-center mb-6">
+                    <h2 class="text-xl font-bold text-slate-900">โครงข่ายการบริหารหลักสูตรและคณาจารย์ประจำหลักสูตรภาษาศาสตร์</h2>
+                    <p class="text-xs text-slate-500 mt-1">คลิกที่ชื่ออาจารย์แต่ละท่านเพื่อดูความถนัดและรายวิชาที่สามารถสอนได้</p>
+                </div>
+
+                <!-- Program Chair Node -->
+                <div class="flex flex-col items-center">
+                    <button onclick="openFacultyModal('programChair')" class="bg-slate-900 hover:bg-brand-900 text-white rounded-2xl px-8 py-4 shadow-md transition text-center border-2 border-brand-600 min-w-[260px]">
+                        <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">ประธานหลักสูตร (Program Chair)</div>
+                        <div class="text-lg font-bold mt-0.5">Noam Chomsky</div>
+                    </button>
+                    <div class="org-line-v h-8"></div>
+                </div>
+
+                <!-- Divisions Grid connected from Program Chair -->
+                <div id="orgGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 border-t-2 border-slate-300"></div>
+            </div>
+
+            <!-- Faculty PDF Bar -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="bg-rose-50 text-rose-600 p-3 rounded-xl"><i class="fa-solid fa-file-pdf text-xl"></i></span>
+                    <div>
+                        <div class="font-bold text-sm text-slate-800">ทำเนียบประธานหลักสูตรและคณาจารย์ประจำหลักสูตรภาษาศาสตร์.pdf</div>
+                        <div class="text-xs text-slate-500">เอกสารต้นฉบับสำหรับเปิดอ่านและดาวน์โหลด</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="../assets/pdf/%E0%B8%97%E0%B8%B3%E0%B9%80%E0%B8%99%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%AA%E0%B8%B9%E0%B8%95%E0%B8%A3%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%84%E0%B8%93%E0%B8%B2%E0%B8%88%E0%B8%B2%E0%B8%A3%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%AA%E0%B8%B9%E0%B8%95%E0%B8%A3%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C.pdf" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye"></i> เปิดดูไฟล์ PDF
+                    </a>
+                    <a href="../assets/pdf/%E0%B8%97%E0%B8%B3%E0%B9%80%E0%B8%99%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%AA%E0%B8%B9%E0%B8%95%E0%B8%A3%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%84%E0%B8%93%E0%B8%B2%E0%B8%88%E0%B8%B2%E0%B8%A3%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%AA%E0%B8%B9%E0%B8%95%E0%B8%A3%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C.pdf" download class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> ดาวน์โหลด PDF
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- STUDENTS PANEL -->
+        <section id="panelStudents" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold text-slate-900">ทำเนียบนักศึกษาสาขาภาษาศาสตร์ (12 คน)</h2>
+                    <span class="text-xs font-semibold bg-brand-100 text-brand-700 px-3 py-1 rounded-full">รหัสนักศึกษา 1001–1012</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50/80 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <th class="py-3 px-4 w-24">รหัสนักศึกษา</th>
+                                <th class="py-3 px-4">ชื่อ-สกุล</th>
+                                <th class="py-3 px-4">ชื่อเล่น</th>
+                                <th class="py-3 px-4">เชื้อชาติ</th>
+                                <th class="py-3 px-4">ความสนใจ (ทางภาษาศาสตร์)</th>
+                                <th class="py-3 px-4">งานอดิเรก</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Students PDF Bar -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="bg-rose-50 text-rose-600 p-3 rounded-xl"><i class="fa-solid fa-file-pdf text-xl"></i></span>
+                    <div>
+                        <div class="font-bold text-sm text-slate-800">ทำเนียบนักศึกษาสาขาภาษาศาสตร์ (12 คน).pdf</div>
+                        <div class="text-xs text-slate-500">เอกสารต้นฉบับสำหรับเปิดอ่านและดาวน์โหลด</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="../assets/pdf/%E0%B8%97%E0%B8%B3%E0%B9%80%E0%B8%99%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B8%A9%E0%B8%B2%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%20(12%20%E0%B8%84%E0%B8%99).pdf" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye"></i> เปิดดูไฟล์ PDF
+                    </a>
+                    <a href="../assets/pdf/%E0%B8%97%E0%B8%B3%E0%B9%80%E0%B8%99%E0%B8%B5%E0%B8%A2%E0%B8%9A%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B8%A9%E0%B8%B2%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%20(12%20%E0%B8%84%E0%B8%99).pdf" download class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> ดาวน์โหลด PDF
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Faculty Detail Modal -->
+    <div id="facultyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeFacultyModal()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-start justify-between gap-3">
+                <div>
+                    <div id="fmRole" class="text-xs text-indigo-300 font-semibold"></div>
+                    <h3 id="fmName" class="text-xl font-bold mt-0.5"></h3>
+                </div>
+                <button onclick="closeFacultyModal()" class="text-white/70 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-5 text-sm">
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-star text-amber-500"></i> ความถนัด / จุดเด่นทางวิชาการ</h4>
+                    <ul id="fmExpertise" class="list-disc pl-5 space-y-1 text-slate-700"></ul>
+                </div>
+                <div class="border-t border-slate-200 pt-4">
+                    <h4 class="font-bold text-slate-800 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-book-open text-brand-600"></i> รายวิชาที่สามารถสอนได้ (วิเคราะห์จากความถนัด)</h4>
+                    <ul id="fmCourses" class="list-disc pl-5 space-y-1 text-slate-700"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FACULTY = {"programChair": {"name": "Noam Chomsky", "role": "ประธานหลักสูตร (Program Chair)", "division": "บริหารหลักสูตรภาษาศาสตร์", "expertise": ["ไวยากรณ์สากลและไวยากรณ์ปริวรรต (Universal & Generative Grammar)", "การปฏิวัติทางปริชาน (Cognitive Revolution)", "ความสามารถด้านภาษาในวงแคบเทียบกับวงกว้าง (FLN vs. FLB)", "ทฤษฎีภาษารูปนัยและลำดับชั้นของชอมสกี (Chomsky Hierarchy)"], "courses": ["วากยสัมพันธ์ (Syntax)", "ภาษาศาสตร์เชิงวิวัฒนาการและชีวภาษาศาสตร์ (Evolutionary Linguistics & Biolinguistics)", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา (History of Linguistics & Philosophy of Language)", "จิตภาษาศาสตร์ (Psycholinguistics)", "ภาษาศาสตร์คอมพิวเตอร์ (Computational Linguistics) — หัวข้อลำดับชั้นชอมสกี"]}, "divisions": [{"id": "d1", "title": "หมวดที่ 1: หมวดระบบเสียงและหน่วยคำ (Sound Systems & Morphology)", "chair": {"name": "แดเนียล โจนส์ (Daniel Jones)", "expertise": ["สระมาตรฐาน (Primary/Secondary/Central Cardinal Vowels)", "ระบบสัทอักษรสากลและการถ่ายเสียง"], "courses": ["สัทศาสตร์ (Phonetics)", "สัทวิทยา (Phonology)"]}, "members": [{"name": "R. Harald Baayen", "expertise": ["การวัดผลิตภาพทางวิทยาหน่วยคำด้วยคำปรากฏครั้งเดียว (Hapax Legomena)", "ภาษาศาสตร์เชิงปริมาณและสถิติ"], "courses": ["วิทยาหน่วยคำ (Morphology)", "ระเบียบวิธีวิจัยและสถิติทางภาษาศาสตร์ (Research Methods & Quantitative Linguistics)", "สถิติศาสตร์และการวิเคราะห์ข้อมูลสำหรับภาษาศาสตร์ (Statistics & Quantitative Methods)"]}, {"name": "William Stokoe", "expertise": ["พารามิเตอร์พื้นฐานของหน่วยเสียงมือ (รูปมือ ตำแหน่ง การเคลื่อนไหว ทิศทางฝ่ามือ)"], "courses": ["ภาษาศาสตร์ภาษามือ (Sign Language Linguistics)", "สัทวิทยา (Phonology) — หน่วยเสียงภาษามือ"]}]}, {"id": "d2", "title": "หมวดที่ 2: หมวดวากยสัมพันธ์และไวยากรณ์รูปนัย (Syntax & Formal Grammar)", "chair": {"name": "Luigi Rizzi", "expertise": ["การแตกชั้นวลีคำเชื่อมอนุประโยค (Split-CP Hypothesis)", "ทฤษฎีความใกล้สุดเชิงสัมพัทธ์"], "courses": ["วากยสัมพันธ์ (Syntax)"]}, "members": [{"name": "Jean-Yves Pollock", "expertise": ["การแตกชั้นวลีการผันรูป (Split-INFL Hypothesis)"], "courses": ["วากยสัมพันธ์ (Syntax)"]}, {"name": "Richard Kayne", "expertise": ["หลักอสมมาตรและการเรียงลำดับเชิงเส้น (Linearization & Antisymmetry)"], "courses": ["วากยสัมพันธ์ (Syntax)"]}]}, {"id": "d3", "title": "หมวดที่ 3: หมวดอรรถศาสตร์และภาษาศาสตร์ปริชาน (Semantics & Cognitive Linguistics)", "chair": {"name": "Charles Fillmore", "expertise": ["อรรถศาสตร์โครงกรอบ (Frame Semantics)"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "อรรถศาสตร์ (Semantics)"]}, "members": [{"name": "Ronald Langacker", "expertise": ["ไวยากรณ์ปริชาน (Cognitive Grammar)", "ปฏิบัติการตีกรอบมุมมอง (Construal Operations)"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "อรรถศาสตร์ (Semantics)"]}, {"name": "Eleanor Rosch", "expertise": ["การจัดหมวดหมู่แบบต้นแบบ (Prototype Categories)"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "อรรถศาสตร์ (Semantics)"]}, {"name": "George Lakoff", "expertise": ["การจัดหมวดหมู่แบบต้นแบบและเรเดียล (Radial Categories)", "ทฤษฎีอุปลักษณ์เชิงมโนทัศน์ (Conceptual Metaphor Theory)"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "อรรถศาสตร์ (Semantics)"]}, {"name": "Adele Goldberg", "expertise": ["ไวยากรณ์โครงสร้าง (Construction Grammar)"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "วากยสัมพันธ์ (Syntax)"]}, {"name": "William Croft", "expertise": ["ไวยากรณ์โครงสร้างแบบรากฐาน (Radical Construction Grammar)"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา (Linguistic Typology)"]}, {"name": "Anatol Stefanowitsch", "expertise": ["การวิเคราะห์คอลโลสตรัคชัน (Collostructional Analysis)"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "ภาษาศาสตร์คลังข้อมูล (Corpus Linguistics)"]}, {"name": "Stefan Th. Gries", "expertise": ["การวิเคราะห์คอลโลสตรัคชันเชิงคลังข้อมูล", "สถิติเชิงปริมาณสำหรับภาษาศาสตร์"], "courses": ["ภาษาศาสตร์ปริชาน (Cognitive Linguistics)", "ภาษาศาสตร์คลังข้อมูล (Corpus Linguistics)", "สถิติศาสตร์และการวิเคราะห์ข้อมูลสำหรับภาษาศาสตร์"]}, {"name": "James Pustejovsky", "expertise": ["ทฤษฎีคลังศัพท์ก่อกำเนิด (Generative Lexicon Theory)"], "courses": ["อรรถศาสตร์ (Semantics)", "พจนานุกรมวิทยาและศัพท์วิทยา (Lexicography & Lexicology)"]}, {"name": "Ray Jackendoff", "expertise": ["อรรถศาสตร์มโนทัศน์ (Conceptual Semantics)"], "courses": ["อรรถศาสตร์ (Semantics)", "จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Anna Wierzbicka", "expertise": ["อภิภาษาอรรถศาสตร์ธรรมชาติ (Natural Semantic Metalanguage - NSM)"], "courses": ["อรรถศาสตร์ (Semantics)", "ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์"]}, {"name": "Mats Rooth", "expertise": ["อรรถศาสตร์ทางเลือก (Alternative Semantics)"], "courses": ["อรรถศาสตร์ (Semantics)"]}, {"name": "Hans Reichenbach", "expertise": ["แบบจำลองเวลา (Reichenbach's Tense Model: S, E, R)"], "courses": ["อรรถศาสตร์ (Semantics)", "ตรรกศาสตร์รูปนัยและคณิตศาสตร์เต็มหน่วยสำหรับภาษาศาสตร์"]}, {"name": "Angelika Kratzer", "expertise": ["กรอบวิเคราะห์มาลา (Modality Framework)"], "courses": ["อรรถศาสตร์ (Semantics)", "ตรรกศาสตร์รูปนัยและคณิตศาสตร์เต็มหน่วยสำหรับภาษาศาสตร์"]}]}, {"id": "d4", "title": "หมวดที่ 4: หมวดวัจนปฏิบัติศาสตร์และปรัชญาภาษา (Pragmatics & Philosophy of Language)", "chair": {"name": "H. P. Grice", "expertise": ["หลักความร่วมมือในการสนทนา", "กฎเกณฑ์การสนทนาทั้งสี่ประการ (Gricean Maxims)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา (History of Linguistics & Philosophy of Language)"]}, "members": [{"name": "J. L. Austin", "expertise": ["ทฤษฎีวัจนกรรม (Speech Act Theory)", "ปรัชญาภาษาในชีวิตประจำวัน"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "John Searle", "expertise": ["ทฤษฎีวัจนกรรมและอนุกรมวิธานวัจนกรรมเจตนา"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "Dan Sperber", "expertise": ["ทฤษฎีความเกี่ยวเนื่อง (Relevance Theory)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Deirdre Wilson", "expertise": ["ทฤษฎีความเกี่ยวเนื่อง (Relevance Theory)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Laurence Horn", "expertise": ["หลักการแนวนีโอกไรเซียน (Q-principle / R-principle)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Stephen Levinson", "expertise": ["หลักการอนุมานนีโอกไรเซียน (Q/I/M-heuristics)", "กรอบอ้างอิงเชิงพื้นที่ข้ามวัฒนธรรม"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)", "ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์"]}, {"name": "Lauri Karttunen", "expertise": ["การจำแนกตัวดำเนินการของปัญหาการถ่ายทอดความเชื่อเบื้องต้น"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)", "อรรถศาสตร์ (Semantics)"]}, {"name": "Robert Stalnaker", "expertise": ["ความรู้ร่วมกันและการปรับรับ (Common Ground)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "Miriam A. Locher", "expertise": ["งานเชิงความสัมพันธ์ (Relational Work)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Richard J. Watts", "expertise": ["งานเชิงความสัมพันธ์และความสุภาพร่วมสมัย"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Helen Spencer-Oatey", "expertise": ["การจัดการความสัมพันธ์อันดี (Rapport Management)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Jonathan Culpeper", "expertise": ["ทฤษฎีความไม่สุภาพ (Impoliteness Theory)"], "courses": ["วัจนปฏิบัติศาสตร์ (Pragmatics)", "วัจนลีลาศาสตร์และการแปลศึกษา"]}, {"name": "Gottlob Frege", "expertise": ["ความหมายและการอ้างถึง (Sense vs. Reference)"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา", "อรรถศาสตร์ (Semantics)", "ตรรกศาสตร์รูปนัยและคณิตศาสตร์เต็มหน่วยสำหรับภาษาศาสตร์"]}, {"name": "Bertrand Russell", "expertise": ["ทฤษฎีคำอธิบาย (Theory of Descriptions)"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา", "ตรรกศาสตร์รูปนัยและคณิตศาสตร์เต็มหน่วยสำหรับภาษาศาสตร์"]}, {"name": "Saul Kripke", "expertise": ["Rigid Designators ในปรัชญาภาษา"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "Ludwig Wittgenstein", "expertise": ["ปรัชญาภาษาในชีวิตประจำวันและเกมภาษา"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}]}, {"id": "d5", "title": "หมวดที่ 5: หมวดปริจเฉท ตัวบท และวาทกรรมศึกษา (Discourse, Text & Critical Analysis)", "chair": {"name": "M. A. K. Halliday", "expertise": ["ภาษาศาสตร์ระบบหน้าที่ (SFL)", "แนวคิดความหมาย 3 มิติ (Metafunctions)", "กลไกความเกาะเกี่ยวทางรูปภาษา (Cohesion)"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, "members": [{"name": "Robert de Beaugrande", "expertise": ["เกณฑ์ความเป็นตัวบท 7 ประการ"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท"]}, {"name": "Wolfgang Dressler", "expertise": ["เกณฑ์ความเป็นตัวบทและภาษาศาสตร์ตัวบท"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท"]}, {"name": "Harvey Sacks", "expertise": ["การผลัดกันพูด (Turn-Taking)"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท", "วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Emanuel Schegloff", "expertise": ["การผลัดกันพูดและการวิเคราะห์บทสนทนา"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท", "วัจนปฏิบัติศาสตร์ (Pragmatics)"]}, {"name": "Gail Jefferson", "expertise": ["การผลัดกันพูดและระบบถอดความบทสนทนาแบบละเอียด"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท"]}, {"name": "John Swales", "expertise": ["โครงสร้างย้ายขั้นของตัวบทวิชาการและวิชาชีพ (Move Analysis)"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท", "ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "Norman Fairclough", "expertise": ["กรอบคิดการวิเคราะห์วาทกรรมเชิงวิพากษ์ (CDA สามมิติ)"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท", "ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Ruth Wodak", "expertise": ["แนวทาง Discourse-Historical ใน CDA"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท"]}, {"name": "Teun A. van Dijk", "expertise": ["แนวทาง Socio-Cognitive ใน CDA"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท"]}, {"name": "Gunther Kress", "expertise": ["การวิเคราะห์ปริจเฉทพหุรูปแบบ (Multimodal Discourse Analysis)"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท"]}, {"name": "Theo van Leeuwen", "expertise": ["การวิเคราะห์ปริจเฉทพหุรูปแบบ"], "courses": ["การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท"]}]}, {"id": "d6", "title": "หมวดที่ 6: หมวดภาษาศาสตร์สังคม มานุษยวิทยา และชาติพันธุ์วรรณนา (Sociolinguistics & Linguistic Anthropology)", "chair": {"name": "William Labov", "expertise": ["โครงสร้างเรื่องเล่า", "ตัวแปรชนชั้นทางสังคม", "ระดับความตระหนักรู้ต่อตัวแปรทางภาษา", "ปัญหาทั้งห้าของการเปลี่ยนแปลงภาษา"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)", "การวิเคราะห์ปริจเฉทและภาษาศาสตร์ตัวบท", "ภาษาศาสตร์เชิงประวัติ (Historical Linguistics)"]}, "members": [{"name": "Dell Hymes", "expertise": ["กรอบวิเคราะห์ SPEAKING Model", "ความสามารถเชิงสื่อสารและชาติพันธุ์วรรณนาแห่งการสื่อสาร"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)", "ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์"]}, {"name": "Franz Boas", "expertise": ["ประเพณีโบแอเซียนและสัมพันธภาพทางภาษา"], "courses": ["ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "Edward Sapir", "expertise": ["สมมติฐานแซเปียร์-วอร์ฟและโครงสร้างนิยมอเมริกัน"], "courses": ["ภาษาศาสตร์มานุษยวิทยาฯ", "ภาษาศาสตร์สังคม", "จิตภาษาศาสตร์"]}, {"name": "Benjamin Lee Whorf", "expertise": ["สมมติฐานแซเปียร์-วอร์ฟและสัมพันธภาพทางภาษา"], "courses": ["ภาษาศาสตร์มานุษยวิทยาฯ", "ภาษาศาสตร์สังคม", "จิตภาษาศาสตร์"]}, {"name": "Michael Silverstein", "expertise": ["ลำดับชั้นความมีชีวิต (Animacy Hierarchy)", "ทฤษฎีดัชนีบ่งชี้ขั้นสูง (Orders of Indexicality)"], "courses": ["ภาษาศาสตร์สังคม", "ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา"]}, {"name": "Peter Trudgill", "expertise": ["ชนชั้นทางสังคมและการปรับระดับภาษาถิ่น", "กระบวนการคอยเนอิเซชันและการก่อรูปภาษาถิ่นใหม่"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Lesley Milroy", "expertise": ["เครือข่ายทางสังคม (Social Networks)"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Penelope Eckert", "expertise": ["สามคลื่นแห่งการศึกษาความแปรผันทางภาษา", "สนามดัชนีบ่งชี้ (Indexical Field)"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Asif Agha", "expertise": ["กระบวนการสถาปนาทำเนียบภาษา (Enregisterment)"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Charles A. Ferguson", "expertise": ["ภาวะสองภาษาต่างหน้าที่ (Diglossia)"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Joshua A. Fishman", "expertise": ["ภาวะสองภาษาต่างหน้าที่และสังคมวิทยาภาษา"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Braj Kachru", "expertise": ["World Englishes (Three Circles)"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Uriel Weinreich", "expertise": ["ปัญหาทั้งห้าของการเปลี่ยนแปลงภาษา"], "courses": ["ภาษาศาสตร์สังคม", "ภาษาศาสตร์เชิงประวัติ"]}, {"name": "Carol Myers-Scotton", "expertise": ["แบบจำลองกรอบภาษาหลัก (Matrix Language Frame Model)"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Allan Bell", "expertise": ["การออกแบบภาษาตามผู้ฟัง (Audience Design)"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Jan Blommaert", "expertise": ["การเคลื่อนย้ายและมาตรวัดทางสังคมในยุคโลกาภิวัตน์"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Judith T. Irvine", "expertise": ["กระบวนการทางสัญวิทยาของอุดมการณ์ภาษา"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Susan Gal", "expertise": ["กระบวนการทางสัญวิทยาของอุดมการณ์ภาษา"], "courses": ["ภาษาศาสตร์สังคม (Sociolinguistics)"]}, {"name": "Richard Bauman", "expertise": ["ทฤษฎีการแสดง (Performance Theory)"], "courses": ["ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์"]}, {"name": "Dennis Tedlock", "expertise": ["วรรณกรรมมุขปาฐะและบทขับร้องพื้นบ้าน (Ethnopoetics)"], "courses": ["ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์"]}, {"name": "Elinor Ochs", "expertise": ["การขัดเกลาทางสังคมด้วยภาษา (Language Socialization)"], "courses": ["ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์"]}, {"name": "Bambi Schieffelin", "expertise": ["การขัดเกลาทางสังคมด้วยภาษาและวัฒนธรรม"], "courses": ["ภาษาศาสตร์มานุษยวิทยาและภาษาศาสตร์ชาติพันธุ์"]}]}, {"id": "d7", "title": "หมวดที่ 7: หมวดจิตภาษาศาสตร์ ประสาทภาษาศาสตร์ และการรับภาษาแรก (Psycholinguistics, Neurolinguistics & L1)", "chair": {"name": "Peter Hagoort", "expertise": ["แบบจำลอง MUC (Memory, Unification, Control)"], "courses": ["ประสาทภาษาศาสตร์ (Neurolinguistics)", "จิตภาษาศาสตร์ (Psycholinguistics)"]}, "members": [{"name": "Gregory Hickok", "expertise": ["แบบจำลองสองเส้นทาง (Dual-Stream Model)"], "courses": ["ประสาทภาษาศาสตร์", "จิตภาษาศาสตร์"]}, {"name": "David Poeppel", "expertise": ["แบบจำลองสองเส้นทาง (Dual-Stream Model)"], "courses": ["ประสาทภาษาศาสตร์", "จิตภาษาศาสตร์"]}, {"name": "Charles F. Hockett", "expertise": ["คุณสมบัติเฉพาะของภาษามนุษย์ (Design Features)"], "courses": ["ภาษาศาสตร์เบื้องต้น (Introduction to Linguistics)", "จิตภาษาศาสตร์"]}, {"name": "Michael Tomasello", "expertise": ["ทฤษฎีการเรียนรู้เชิงสถิติและอิงการใช้งาน (Usage-Based)"], "courses": ["การรับภาษาแรกและพัฒนาการทางภาษา", "จิตภาษาศาสตร์"]}, {"name": "Roger Brown", "expertise": ["ลำดับการรับหน่วยคำไวยากรณ์ (Brown's 14 Morphemes)"], "courses": ["การรับภาษาแรกและพัฒนาการทางภาษา"]}, {"name": "Kenneth I. Forster", "expertise": ["แบบจำลองการสืบค้นคำ (Search Model)"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "John Hale", "expertise": ["ทฤษฎีความประหลาดใจ (Surprisal Theory)"], "courses": ["จิตภาษาศาสตร์", "ภาษาศาสตร์คอมพิวเตอร์"]}, {"name": "Roger Levy", "expertise": ["ทฤษฎีความประหลาดใจ (Surprisal Theory)"], "courses": ["จิตภาษาศาสตร์", "ภาษาศาสตร์คอมพิวเตอร์"]}, {"name": "Fernanda Ferreira", "expertise": ["การประมวลผลแบบดีพอใช้ (Good-Enough Processing)"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Edward Gibson", "expertise": ["ทฤษฎีระยะใกล้ความพึ่งพา (Dependency Locality Theory)"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Richard L. Lewis", "expertise": ["แบบจำลองการดึงข้อมูลอิงตัวชี้แนะ (Cue-Based Retrieval)"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Shravan Vasishth", "expertise": ["แบบจำลองการดึงข้อมูลอิงตัวชี้แนะ"], "courses": ["จิตภาษาศาสตร์", "ระเบียบวิธีวิจัยและสถิติทางภาษาศาสตร์"]}, {"name": "Mark S. Seidenberg", "expertise": ["แบบจำลองสามเหลี่ยมของการอ่าน (Triangle Model)"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "James L. McClelland", "expertise": ["แบบจำลองสามเหลี่ยมของการอ่าน"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Gary S. Dell", "expertise": ["แบบจำลองปฏิสัมพันธ์สองขั้นในการผลิตภาษา"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Kathryn Bock", "expertise": ["การกระตุ้นโครงสร้างวากยสัมพันธ์ (Syntactic Priming)"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Martin J. Pickering", "expertise": ["แบบจำลองการปรับประสานเชิงปฏิสัมพันธ์"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Simon Garrod", "expertise": ["แบบจำลองการปรับประสานเชิงปฏิสัมพันธ์"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Jenny Saffran", "expertise": ["การเรียนรู้เชิงสถิติในทารก (Statistical Learning)"], "courses": ["จิตภาษาศาสตร์", "การรับภาษาแรกและพัฒนาการทางภาษา"]}, {"name": "David W. Green", "expertise": ["แบบจำลองการควบคุมเชิงยับยั้งในผู้พูดสองภาษา"], "courses": ["จิตภาษาศาสตร์ (Psycholinguistics)"]}, {"name": "Harald Clahsen", "expertise": ["สมมติฐานโครงสร้างตื้น (Shallow Structure Hypothesis)"], "courses": ["จิตภาษาศาสตร์", "ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "Claudia Felser", "expertise": ["สมมติฐานโครงสร้างตื้น"], "courses": ["จิตภาษาศาสตร์", "ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}]}, {"id": "d8", "title": "หมวดที่ 8: หมวดภาษาศาสตร์ประยุกต์ การรับภาษาที่สอง และการแปลศึกษา (Applied Linguistics, SLA & Translation)", "chair": {"name": "Stephen Krashen", "expertise": ["สมมติฐานข้อมูลป้อนเข้า (Input Hypothesis)"], "courses": ["ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง (Applied Linguistics & SLA)"]}, "members": [{"name": "Larry Selinker", "expertise": ["แนวคิดภาษาระหว่างทาง (Interlanguage)"], "courses": ["ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "Michael Long", "expertise": ["สมมติฐานปฏิสัมพันธ์ (Interaction Hypothesis)"], "courses": ["ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "Merrill Swain", "expertise": ["สมมติฐานการผลิตภาษา (Output Hypothesis)"], "courses": ["ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "Lev Vygotsky", "expertise": ["ทฤษฎีสังคมวัฒนธรรมกับการเรียนรู้ภาษา"], "courses": ["ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "James P. Lantolf", "expertise": ["การประยุกต์ทฤษฎีสังคมวัฒนธรรมสู่ SLA"], "courses": ["ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "Zoltán Dörnyei", "expertise": ["แรงจูงใจและอัตลักษณ์ผู้เรียน (L2 Motivational Self System)"], "courses": ["ภาษาศาสตร์ประยุกต์และการรับภาษาที่สอง"]}, {"name": "Eugene Nida", "expertise": ["ความสมมูลแบบ Formal vs. Dynamic Equivalence"], "courses": ["วัจนลีลาศาสตร์และการแปลศึกษา"]}, {"name": "Peter Newmark", "expertise": ["ความสมมูลแบบ Semantic vs. Communicative"], "courses": ["วัจนลีลาศาสตร์และการแปลศึกษา"]}, {"name": "Hans J. Vermeer", "expertise": ["ทฤษฎีจุดมุ่งหมาย (Skopos Theory)"], "courses": ["วัจนลีลาศาสตร์และการแปลศึกษา"]}, {"name": "Lawrence Venuti", "expertise": ["การแปลเชิงวัฒนธรรม (Domestication vs. Foreignization)"], "courses": ["วัจนลีลาศาสตร์และการแปลศึกษา"]}, {"name": "Gideon Toury", "expertise": ["แนวทางบรรทัดฐานการแปล (Descriptive Translation Studies)"], "courses": ["วัจนลีลาศาสตร์และการแปลศึกษา"]}]}, {"id": "d9", "title": "หมวดที่ 9: หมวดภาษาศาสตร์ภาคสนาม แบบลักษณ์ เชิงประวัติ และประวัติความคิด (Field, Typology, Historical & History of Linguistics)", "chair": {"name": "Joseph Greenberg", "expertise": ["สากลลักษณ์เชิงนัยบ่งชี้ (Implicational Universals)", "แบบลักษณ์ข้ามภาษา"], "courses": ["ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา (Linguistic Typology & Language Universals)"]}, "members": [{"name": "Nikolaus Himmelmann", "expertise": ["การแยกแยะการพรรณนาภาษากับการจัดทำเอกสารภาษา"], "courses": ["ภาษาศาสตร์ภาคสนามและการจัดทำเอกสารภาษา"]}, {"name": "Johanna Nichols", "expertise": ["ตำแหน่งการทำเครื่องหมายความสัมพันธ์ทางไวยากรณ์ (Head/Dependent-Marking)"], "courses": ["ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา"]}, {"name": "Edward Keenan", "expertise": ["ลำดับชั้นความเข้าถึงของอนุประโยคขยายนาม (Accessibility Hierarchy)"], "courses": ["ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา"]}, {"name": "Bernard Comrie", "expertise": ["ลำดับชั้นความเข้าถึงของอนุประโยคขยายนามและแบบลักษณ์วากยสัมพันธ์"], "courses": ["ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา"]}, {"name": "Martin Haspelmath", "expertise": ["แผนที่ความหมาย (Semantic Maps)"], "courses": ["ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา"]}, {"name": "Leonard Talmy", "expertise": ["แบบลักษณ์การแสดงเหตุการณ์การเคลื่อนที่ (Verb-Framed / Satellite-Framed)"], "courses": ["ภาษาศาสตร์แบบลักษณ์และสากลลักษณ์ทางภาษา", "อรรถศาสตร์ (Semantics)"]}, {"name": "Jacob Grimm", "expertise": ["กฎของกริมม์ (Grimm's Law)", "นิรุกติศาสตร์เชิงเปรียบเทียบในศตวรรษที่ 19"], "courses": ["ภาษาศาสตร์เชิงประวัติ", "ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "Karl Verner", "expertise": ["กฎของเวอร์เนอร์ (Verner's Law)"], "courses": ["ภาษาศาสตร์เชิงประวัติ"]}, {"name": "Jerzy Kuryłowicz", "expertise": ["กฎการเทียบเคียงของคูริโลวิช"], "courses": ["ภาษาศาสตร์เชิงประวัติ"]}, {"name": "Witold Mańczak", "expertise": ["กฎการเทียบเคียงของมันชัก"], "courses": ["ภาษาศาสตร์เชิงประวัติ"]}, {"name": "Elizabeth Closs Traugott", "expertise": ["ทฤษฎีการอนุมานเชิญชวนของการเปลี่ยนแปลงความหมาย"], "courses": ["ภาษาศาสตร์เชิงประวัติ", "อรรถศาสตร์ (Semantics)"]}, {"name": "ปาณินิ (Pāṇini)", "expertise": ["ไวยากรณ์สันสกฤตโบราณ (Aṣṭādhyāyī)"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา", "ภาษาต่างประเทศต่างโครงสร้างและภาษาโบราณฯ"]}, {"name": "Plato", "expertise": ["ปรัชญาภาษากรีก-โรมัน"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "Aristotle", "expertise": ["ปรัชญาภาษากรีก-โรมัน"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "Dionysius Thrax", "expertise": ["ประเพณีไวยากรณ์กรีก-โรมัน"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา"]}, {"name": "William Jones", "expertise": ["นิรุกติศาสตร์เชิงเปรียบเทียบ"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา", "ภาษาศาสตร์เชิงประวัติ"]}, {"name": "Talmy Givón", "expertise": ["กลุ่มหน้าที่นิยม (Functionalism)"], "courses": ["ประวัติความคิดทางภาษาศาสตร์และปรัชญาภาษา", "ภาษาศาสตร์แบบลักษณ์ฯ"]}, {"name": "หลี่ ฟางกุ้ย (Fang-Kuei Li)", "expertise": ["การสืบสร้างภาษาไทดั้งเดิม (Proto-Tai Reconstruction)"], "courses": ["ภาษาศาสตร์เชิงประวัติ", "ภาษาศาสตร์เฉพาะภาษาและเฉพาะภูมิภาค"]}, {"name": "พิทยาวัฒน์ พิทยาภรณ์ (Pittayaporn)", "expertise": ["การสืบสร้างภาษาไทดั้งเดิม", "ภาษาศาสตร์เชิงประวัติภาษาไทย"], "courses": ["ภาษาศาสตร์เชิงประวัติ", "ภาษาศาสตร์เฉพาะภาษาและเฉพาะภูมิภาค"]}]}, {"id": "d10", "title": "หมวดที่ 10: หมวดภาษาศาสตร์คลังข้อมูลและชีวภาษาศาสตร์/วิวัฒนาการ (Corpus & Evolutionary Biolinguistics)", "chair": {"name": "Douglas Biber", "expertise": ["การวิเคราะห์หลายมิติ (Multi-Dimensional Analysis)"], "courses": ["ภาษาศาสตร์คลังข้อมูล (Corpus Linguistics)"]}, "members": [{"name": "Alphonse Juilland", "expertise": ["การวัดการกระจายตัวของคำในคลังข้อมูล (Dispersion: Juilland's D)"], "courses": ["ภาษาศาสตร์คลังข้อมูล (Corpus Linguistics)"]}, {"name": "Marc Hauser", "expertise": ["กรอบความสามารถด้านภาษา FLN vs. FLB"], "courses": ["ภาษาศาสตร์เชิงวิวัฒนาการและชีวภาษาศาสตร์"]}, {"name": "W. Tecumseh Fitch", "expertise": ["กรอบความสามารถด้านภาษา FLN vs. FLB"], "courses": ["ภาษาศาสตร์เชิงวิวัฒนาการและชีวภาษาศาสตร์"]}, {"name": "Robin Dunbar", "expertise": ["สมมติฐานการสื่อสารสังคม (Social Grooming)"], "courses": ["ภาษาศาสตร์เชิงวิวัฒนาการและชีวภาษาศาสตร์"]}, {"name": "Simon Kirby", "expertise": ["การถ่ายทอดภาษาแบบวนซ้ำ (Iterated Learning)"], "courses": ["ภาษาศาสตร์เชิงวิวัฒนาการและชีวภาษาศาสตร์"]}]}]};
+        const STUDENTS = [{"id": "1001", "name": "Haruki Takahashi", "nickname": "ฮารุ (Haru)", "ethnicity": "ญี่ปุ่น", "interest": "สัทวิทยา, ระบบวรรณยุกต์และการเน้นเสียง", "hobby": "ร้องเพลงอะนิเมะ, ฝึกพากย์เสียงตัวละคร"}, {"id": "1002", "name": "Amélie Laurent", "nickname": "เอมี่ (Amy)", "ethnicity": "ฝรั่งเศส", "interest": "ภาษาศาสตร์เชิงประวัติ, นิรุกติศาสตร์", "hobby": "อ่านนวนิยายคลาสสิก, เที่ยวพิพิธภัณฑ์และจารึกโบราณ"}, {"id": "1003", "name": "Mateo Morales", "nickname": "เทโอ (Teo)", "ethnicity": "เม็กซิกัน", "interest": "ภาษาศาสตร์สังคม, การสลับภาษา (Code-switching)", "hobby": "ฟังพอดแคสต์วัฒนธรรม, เดินทางแลกเปลี่ยนต่างเมือง"}, {"id": "1004", "name": "Zeynep Demir", "nickname": "เซย์ (Zey)", "ethnicity": "ตุรกี", "interest": "วิทยาหน่วยคำ, ภาษาศาสตร์แบบลักษณ์", "hobby": "ต่อปริศนาอักษรไขว้, สะสมเกมกระดานคำศัพท์"}, {"id": "1005", "name": "Kwame Mensah", "nickname": "เควย์ (Kway)", "ethnicity": "กานา", "interest": "ภาษาศาสตร์ภาคสนาม, การอนุรักษ์ภาษาใกล้สูญ", "hobby": "อัดเสียงธรรมชาติและเรื่องเล่าท้องถิ่น, เดินป่า"}, {"id": "1006", "name": "Freja Lindqvist", "nickname": "เฟรยา (Freya)", "ethnicity": "สวีเดน", "interest": "ภาษาศาสตร์คอมพิวเตอร์, การประมวลผลภาษาธรรมชาติ", "hobby": "เขียนโค้ดสร้างบอตแชต, เล่นเกมวางแผน"}, {"id": "1007", "name": "Tariq Al-Farsi", "nickname": "ริก (Riq)", "ethnicity": "โอมาน", "interest": "วากยสัมพันธ์, โครงสร้างราก-แบบแผน", "hobby": "คัดลายมืออาหรับ, ถอดรหัสปริศนาตรรกศาสตร์"}, {"id": "1008", "name": "Min-ji Seo", "nickname": "มิน (Min)", "ethnicity": "เกาหลีใต้", "interest": "วัจนปฏิบัติศาสตร์, ความสุภาพทางภาษา", "hobby": "ดูซีรีส์และวิเคราะห์บทสนทนา, เขียนรีวิวหนัง"}, {"id": "1009", "name": "Lukas Novak", "nickname": "ลูค (Luke)", "ethnicity": "เช็ก", "interest": "อรรถศาสตร์, ภาษาศาสตร์ปริชาน", "hobby": "อ่านหนังสือปรัชญา, เขียนเรื่องสั้นแนวไซไฟ"}, {"id": "1010", "name": "Priya Nair", "nickname": "พรี (Pri)", "ethnicity": "อินเดีย", "interest": "การรับภาษาที่สอง, พหุภาษา", "hobby": "ดูรายการทำอาหารหลายภาษา, สอนพิเศษเด็ก"}, {"id": "1011", "name": "Clara Oliveira", "nickname": "คลารา (Clara)", "ethnicity": "บราซิล", "interest": "จิตภาษาศาสตร์, ประสาทภาษาศาสตร์", "hobby": "เล่นดนตรีแจ๊ส, อ่านบทความวิทยาศาสตร์สมอง"}, {"id": "1012", "name": "ระพี วัฒนา", "nickname": "W", "ethnicity": "ไทย", "interest": "สัทศาสตร์, การสอนภาษา", "hobby": "ศึกษาภาษา, ฟังเพลงสากล"}];
+
+        window.switchTab = (tab) => {
+            const isFac = tab === 'faculty';
+            document.getElementById('panelFaculty').classList.toggle('hidden', !isFac);
+            document.getElementById('panelStudents').classList.toggle('hidden', isFac);
+            document.getElementById('tabFaculty').className = isFac
+                ? 'px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white transition flex items-center gap-2'
+                : 'px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2';
+            document.getElementById('tabStudents').className = !isFac
+                ? 'px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white transition flex items-center gap-2'
+                : 'px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2';
+        };
+
+        function renderOrg() {
+            const grid = document.getElementById('orgGrid');
+            grid.innerHTML = FACULTY.divisions.map((div, dIdx) => `
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col">
+                    <div class="text-xs font-bold text-brand-700 mb-2">${div.title}</div>
+                    <button onclick="openFacultyModal('chair', ${dIdx})" class="w-full text-left bg-brand-700 hover:bg-brand-600 text-white rounded-xl px-4 py-2.5 shadow-sm transition">
+                        <div class="text-[10px] uppercase tracking-wide text-indigo-200 font-semibold">ประธานหมวด</div>
+                        <div class="font-bold text-sm">${div.chair.name}</div>
+                    </button>
+                    <div class="ml-4 pl-3 border-l-2 border-slate-300 mt-2.5 space-y-1.5">
+                        ${div.members.map((m, mIdx) => `
+                            <button onclick="openFacultyModal('member', ${dIdx}, ${mIdx})" class="w-full text-left bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-600 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 transition">
+                                ${m.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStudents() {
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = STUDENTS.map(s => `
+                <tr class="hover:bg-brand-50/40 transition">
+                    <td class="py-3 px-4 font-bold text-brand-700">${s.id}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+                    <td class="py-3 px-4 text-slate-700">${s.nickname}</td>
+                    <td class="py-3 px-4 text-slate-700">${s.ethnicity}</td>
+                    <td class="py-3 px-4 text-slate-600">${s.interest}</td>
+                    <td class="py-3 px-4 text-slate-600">${s.hobby}</td>
+                </tr>
+            `).join('');
+        }
+
+        window.openFacultyModal = (kind, dIdx, mIdx) => {
+            let person, role;
+            if (kind === 'programChair') {
+                person = FACULTY.programChair;
+                role = FACULTY.programChair.role;
+            } else if (kind === 'chair') {
+                person = FACULTY.divisions[dIdx].chair;
+                role = 'ประธาน' + FACULTY.divisions[dIdx].title.split(':')[0];
+            } else {
+                person = FACULTY.divisions[dIdx].members[mIdx];
+                role = 'คณาจารย์ประจำ' + FACULTY.divisions[dIdx].title.split(':')[0];
+            }
+            document.getElementById('fmRole').textContent = role;
+            document.getElementById('fmName').textContent = person.name;
+            document.getElementById('fmExpertise').innerHTML = (person.expertise || []).map(e => `<li>${e}</li>`).join('');
+            document.getElementById('fmCourses').innerHTML = (person.courses || []).map(c => `<li>${c}</li>`).join('');
+            const m = document.getElementById('facultyModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeFacultyModal = () => {
+            const m = document.getElementById('facultyModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        renderOrg();
+        renderStudents();
+    </script>
+</body>
+</html>
