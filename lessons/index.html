@@ -468,7 +468,55 @@
                 `;
             }
         }
+let lessonCache = {};
 
+async function loadCourseLesson(cid) {
+    if (lessonCache[cid]) return lessonCache[cid];
+    try {
+        const res = await fetch(`../data/lessons/${cid}.json`, { cache: 'no-store' });
+        if (!res.ok) return {};
+        const data = await res.json();
+        lessonCache[cid] = data || {};
+        return lessonCache[cid];
+    } catch (_) {
+        return {};
+    }
+}
+
+window.hydrateLessonContent = function (cid, key) {
+    loadCourseLesson(cid).then((bank) => {
+        const box = document.getElementById('lessonContentBox');
+        const lesson = bank && bank[key];
+        if (!box || !lesson) return;
+        const sectionsHtml = (lesson.sections || []).map((s) => `
+            <div class="space-y-1.5">
+                <div class="font-bold text-slate-800 text-sm">${s.heading}</div>
+                <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+                    ${(s.items || []).map((li) => `<li>${li}</li>`).join('')}
+                </ul>
+            </div>
+        `).join('');
+        const interactionsHtml = (lesson.interactions || []).length
+            ? `<div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 space-y-1">
+                 <div class="font-bold">สื่ออินเทอร์แอกชันที่แนะนำ</div>
+                 <ul class="list-disc pl-5 space-y-0.5">${lesson.interactions.map((x) => `<li>${x}</li>`).join('')}</ul>
+               </div>`
+            : '';
+        box.innerHTML = `
+            <div class="space-y-4">
+                <p class="text-sm text-slate-700 leading-relaxed">${lesson.intro || ''}</p>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm">
+                    <span class="font-bold text-slate-900">นิยาม:</span> ${lesson.definition || ''}
+                </div>
+                ${sectionsHtml}
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950">
+                    <span class="font-bold">สรุป:</span> ${lesson.summary || ''}
+                </div>
+                ${interactionsHtml}
+            </div>
+        `;
+    });
+};
         render();
     </script>
 </body>
